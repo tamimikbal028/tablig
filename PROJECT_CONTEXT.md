@@ -34,22 +34,24 @@
 ## 3. Visual Theme & Typography
 
 ### Color Palette
-| Token / Usage | Hex |
-| --- | --- |
-| Main Canvas Background | `#FAF8F4` (Warm Cream) |
-| Sidebar / Drawer Background | `#F3EFE6` (Soft Cream) |
-| Card / Button Surface | `#FFFFFF` (Crisp White) |
-| Hairline Borders | `#E5DFD3` |
-| Primary Accent (Emerald) | `#0F5C43` |
-| Active Sidebar Item Background | `#E8F3EE` (`#0F5C43` semibold text) |
-| Card Header Accent Bar Background | `#F6FAF8` |
-| Card Header Bottom Border | `#D6E6DE` |
-| Number Badge Background / Border / Text | `#E6F3EC` / `#9CC7B4` / `#0F5C43` |
-| Verified Source Box Background / Border | `#EAF5F0` / `#9CC7B4` |
-| Primary Text | `#1C2421` |
-| Secondary / Muted Text | `#5A6560` |
+
+| Token / Usage                           | Hex                                 |
+| --------------------------------------- | ----------------------------------- |
+| Main Canvas Background                  | `#FAF8F4` (Warm Cream)              |
+| Sidebar / Drawer Background             | `#F3EFE6` (Soft Cream)              |
+| Card / Button Surface                   | `#FFFFFF` (Crisp White)             |
+| Hairline Borders                        | `#E5DFD3`                           |
+| Primary Accent (Emerald)                | `#0F5C43`                           |
+| Active Sidebar Item Background          | `#E8F3EE` (`#0F5C43` semibold text) |
+| Card Header Accent Bar Background       | `#F6FAF8`                           |
+| Card Header Bottom Border               | `#D6E6DE`                           |
+| Number Badge Background / Border / Text | `#E6F3EC` / `#9CC7B4` / `#0F5C43`   |
+| Verified Source Box Background / Border | `#EAF5F0` / `#9CC7B4`               |
+| Primary Text                            | `#1C2421`                           |
+| Secondary / Muted Text                  | `#5A6560`                           |
 
 ### Typography & Fonts
+
 - **Bengali (`lang="bn"`, default):** `"Kalpurush"` is loaded locally from `/public/fonts/Kalpurush-v0.258.woff2` via `@font-face` in `src/index.css` and preloaded in `index.html`, with `"Noto Sans Bengali"` and `"Plus Jakarta Sans"` as fallbacks.
 - **English (`lang="en"`):** Controlled by `html[lang="en"]` in `src/index.css` using `--font-latin` (`"Plus Jakarta Sans"`, `"Noto Sans Bengali"`, system sans).
 - **Number Localization:** `src/utils/formatters.ts` converts all displayed digits (card badges `০১`, `০২`... and numbered list items `১)`, `২)`...) to Bengali numerals when `lang === 'bn'`, and Latin digits (`01`, `02`, `1.`, `2.`) when `lang === 'en'`.
@@ -90,6 +92,7 @@
 ## 5. Layout, Navigation & Routing Behavior
 
 ### Routing & State (`src/App.tsx`)
+
 - **Hash Routing:**
   - `#/` or empty hash → `'overview'` (default initial landing page)
   - `#/<topic-id>` → opens the matching topic page if `<topic-id>` exists in `TOPIC_MAP`; invalid hashes fall back to `'overview'`.
@@ -100,6 +103,7 @@
   - Reading text size (`fontScale`: `'sm' | 'md' | 'lg' | 'xl'`) defaults to `'md'` (`1`), saved in `localStorage` under `'tablig_font_scale'`, syncing `--reading-scale` CSS custom property (`0.9` / `1` / `1.14` / `1.28`) on `document.documentElement`.
 
 ### Sidebar & Mobile Drawer (`src/components/Sidebar.tsx`)
+
 - **Desktop (`lg:` and above):** Fixed left sidebar (`w-64`, `bg-[#F3EFE6]`, right border `#E5DFD3`). Main content is offset by `lg:pl-64`.
 - **Mobile / Tablet (`<lg`):**
   - **No separate white mobile top navbar.**
@@ -108,7 +112,7 @@
 - **Sidebar Contents (Top to Bottom):**
   1. **Compact Brand Header (`px-4 py-3.5`):** Title (`তাবলীগ` / `Tablig`) + clickable subtitle (`tablig.pages.dev`). Clicking returns to the Overview page.
   2. **Text-Only Topic Navigation List:** Lists all 5 topics **without icons**. Active item gets `bg-[#E8F3EE] font-semibold text-[#0F5C43]`. `"Overview"` is intentionally omitted from the sidebar list.
-  3. **Footer Controls:** 4-step reading text size selector (`ছোট` / `স্বাভাবিক` / `বড়` / `অতি বড়` or `Small` / `Normal` / `Large` / `XL`) directly above the 2-button language switcher (`বাংলা` / `English`). *(Note: The sidebar attribution/verification box is currently hidden from `Sidebar.tsx`, while `UI_COPY.verification` remains preserved in `src/data/topics.ts`.)*
+  3. **Footer Controls:** 4-step reading text size selector (`ছোট` / `স্বাভাবিক` / `বড়` / `অতি বড়` or `Small` / `Normal` / `Large` / `XL`) directly above the 2-button language switcher (`বাংলা` / `English`). _(Note: The sidebar attribution/verification box is currently hidden from `Sidebar.tsx`, while `UI_COPY.verification` remains preserved in `src/data/topics.ts`.)_
 
 ---
 
@@ -116,25 +120,27 @@
 
 There are currently **5 topics** (in order):
 
-| Order | `TopicId` | Bengali Title | English Title | `collapsibleCards` | Content Status |
-| :---: | --- | --- | --- | :---: | --- |
-| 1 (`০১`) | `six-sifat` | ৬ সিফাত | Six Sifat | `true` | **Populated:** Opening intro card + 6 collapsible cards (`কালেমা`, `নামায`, `ইলম ও যিকির`, `ইকরামুল মুসলিমীন`, `তাসহীহে নিয়ত`, `দাওয়াত ও তাবলীগ`) with exact user-provided Bengali text & English translations. |
-| 2 (`০২`) | `gasht-etiquette` | গাশতের আদব | Gasht Etiquette | `false` | **Awaiting Content:** 3 clean empty white cards (`০১`–`০৩`) with emerald number badges and clean whitespace (zero placeholder text). |
-| 3 (`০৩`) | `muzakarah-topics` | মুজাকারার বিষয় | Muzakarah Topics | `false` | **Populated (Titles Index):** All 71 numbered Muzakarah topics (`০১ আমীর মানা` through `৭১ ইসলামিক পরিভাষা`) displayed in a clean 2-column grid of compact numbered cards. |
-| 4 (`০৪`) | `fajr-bayan` | ফজর বাদ বয়ান | Post-Fajr Bayan | `false` | **Populated:** Clean unnumbered card (`intro`) stating that presenting the Six Sifat verbatim is sufficient, plus an `actionLink` button (`৬ সিফাত পড়ুন` / `Read Six Sifat`) that navigates directly to `six-sifat`. |
-| 5 (`০৫`) | `maghrib-bayan` | মাগরিব বাদ বয়ান | Post-Maghrib Bayan | `false` | **Populated:** Clean unnumbered card (`intro`) noting that Maghrib bayan may be longer or detail one/more Sifat while staying strictly within the 6 Sifat, and must always end by returning to Dawah & Tabligh with Tashkil. |
+|  Order   | `TopicId`          | Bengali Title   | English Title      | `collapsibleCards` | Content Status                                                                                                                                                                                                               |
+| :------: | ------------------ | --------------- | ------------------ | :----------------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 (`০১`) | `six-sifat`        | ৬ সিফাত         | Six Sifat          |       `true`       | **Populated:** Opening intro card + 6 collapsible cards (`কালেমা`, `নামায`, `ইলম ও যিকির`, `ইকরামুল মুসলিমীন`, `তাসহীহে নিয়ত`, `দাওয়াত ও তাবলীগ`) with exact user-provided Bengali text & English translations.              |
+| 2 (`০২`) | `gasht-etiquette`  | গাশতের আদব      | Gasht Etiquette    |      `false`       | **Awaiting Content:** 3 clean empty white cards (`০১`–`০৩`) with emerald number badges and clean whitespace (zero placeholder text).                                                                                         |
+| 3 (`০৩`) | `muzakarah-topics` | মুজাকারার বিষয় | Muzakarah Topics   |      `false`       | **Populated (Titles Index):** All 71 numbered Muzakarah topics (`০১ আমীর মানা` through `৭১ ইসলামিক পরিভাষা`) displayed in a clean 2-column grid of compact numbered cards.                                                   |
+| 4 (`০৪`) | `fajr-bayan`       | ফজর বাদ বয়ান    | Post-Fajr Bayan    |      `false`       | **Populated:** Clean unnumbered card (`intro`) stating that presenting the Six Sifat verbatim is sufficient, plus an `actionLink` button (`৬ সিফাত পড়ুন` / `Read Six Sifat`) that navigates directly to `six-sifat`.         |
+| 5 (`০৫`) | `maghrib-bayan`    | মাগরিব বাদ বয়ান | Post-Maghrib Bayan |      `false`       | **Populated:** Clean unnumbered card (`intro`) noting that Maghrib bayan may be longer or detail one/more Sifat while staying strictly within the 6 Sifat, and must always end by returning to Dawah & Tabligh with Tashkil. |
 
-*(Note: `talim-etiquette` and `principles-mashwara` were previously removed per user request.)*
+_(Note: `talim-etiquette` and `principles-mashwara` were previously removed per user request.)_
 
 ---
 
 ## 7. Component & Data Rendering Rules
 
 ### `OverviewPage.tsx`
+
 - Renders inline `PageHeader` (`তাবলীগ` / `Tablig`) + compact responsive 2-column grid (`max-w-3xl`, `grid-cols-1 sm:grid-cols-2 gap-2.5`) of all 5 topics in `TOPICS`.
 - Each compact card (`min-h-[54px] px-4 py-2.5`) displays an emerald numbered badge (`০১`–`০৫`), topic title, and a subtle `ArrowRight` icon.
 
 ### `TopicPage.tsx`
+
 - Renders:
   1. `PageHeader` with the topic's `<h1>` title.
   2. **Utility Bar (when readable content or collapsible cards exist):** Quick `অ-` / `অ+` (`A-` / `A+`) text size stepper on the left + `"সব খুলুন / সব বন্ধ করুন"` (`"Expand all / Collapse all"`) toggle on the right when `collapsibleCards` is `true`.
