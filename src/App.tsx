@@ -1,0 +1,188 @@
+import { useCallback, useEffect, useState } from 'react';
+import { OverviewPage } from './components/OverviewPage';
+import { Sidebar } from './components/Sidebar';
+import { TopicPage } from './components/TopicPage';
+import { TOPIC_MAP, UI_COPY } from './data/topics';
+import type { FontScale, Language, PageRoute, TopicId } from './types/content';
+
+const LANGUAGE_STORAGE_KEY = 'tablig_language';
+const FONT_SCALE_STORAGE_KEY = 'tablig_font_scale';
+
+const FONT_SCALE_VALUES: Record<FontScale, string> = {
+  sm: '0.9',
+  md: '1',
+  lg: '1.14',
+  xl: '1.28',
+};
+
+function parseHashRoute(): PageRoute {
+  const cleaned = window.location.hash.replace(/^#\/?/, '').trim();
+  if (cleaned && cleaned in TOPIC_MAP) {
+    return cleaned as TopicId;
+  }
+  return 'overview';
+}
+
+function getInitialLanguage(): Language {
+  try {
+    const saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (saved === 'en' || saved === 'bn') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access restrictions
+  }
+  return 'bn';
+}
+
+function getInitialFontScale(): FontScale {
+  try {
+    const saved = window.localStorage.getItem(FONT_SCALE_STORAGE_KEY);
+    if (saved === 'sm' || saved === 'md' || saved === 'lg' || saved === 'xl') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage access restrictions
+  }
+  return 'md';
+}
+
+export default function App() {
+  const [lang, setLang] = useState<Language>(getInitialLanguage);
+  const [fontScale, setFontScale] = useState<FontScale>(getInitialFontScale);
+  const [activeRoute, setActiveRoute] = useState<PageRoute>(parseHashRoute);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Sync HTML lang attribute and document title
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    try {
+      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
+    } catch {
+      // Ignore storage access restrictions
+    }
+
+    const brand = UI_COPY.brandTitle[lang];
+    if (activeRoute === 'overview') {
+      document.title = `${brand} — ${UI_COPY.brandSubtitle}`;
+    } else {
+      const topicTitle = TOPIC_MAP[activeRoute].title[lang];
+      document.title = `${topicTitle} | ${brand}`;
+    }
+  }, [lang, activeRoute]);
+
+  // Sync reading font scale CSS variable and persist preference
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      '--reading-scale',
+      FONT_SCALE_VALUES[fontScale]
+    );
+    try {
+      window.localStorage.setItem(FONT_SCALE_STORAGE_KEY, fontScale);
+    } catch {
+      // Ignore storage access restrictions
+    }
+  }, [fontScale]);
+
+  // Listen to browser back/forward and hash navigation
+  useEffect(() => {
+    const handleRouteChange = () => {
+      setActiveRoute(parseHashRoute());
+      setMobileMenuOpen(false);
+    };
+    window.addEventListener('hashchange', handleRouteChange);
+    window.addEventListener('popstate', handleRouteChange);
+    return () => {
+      window.removeEventListener('hashchange', handleRouteChange);
+      window.removeEventListener('popstate', handleRouteChange);
+    };
+  }, []);
+
+  // Close mobile drawer on Escape and lock body scroll while open
+  useEffect(() => {
+    if (!mobileMenuOpen) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileMenuOpen]);
+
+  const navigateTo = useCallback((route: PageRoute) => {
+    setActiveRoute(route);
+    const nextHash = route === 'overview' ? '#/' : `#/${route}`;
+    if (window.location.hash !== nextHash) {
+      window.history.pushState(null, '', nextHash);
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleSelectOverview = useCallback(() => {
+    navigateTo('overview');
+  }, [navigateTo]);
+
+  const handleSelectTopic = useCallback(
+    (topicId: TopicId) => {
+      navigateTo(topicId);
+    },
+    [navigateTo]
+  );
+
+  const handleOpenMenu = useCallback(() => {
+    setMobileMenuOpen(true);
+  }, []);
+
+  const handleCloseMenu = useCallback(() => {
+    setMobileMenuOpen(false);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-[#FAF8F4] text-[#1C2421]">
+      <Sidebar
+        activeRoute={activeRoute}
+        lang={lang}
+        fontScale={fontScale}
+        mobileOpen={mobileMenuOpen}
+        onSelectOverview={handleSelectOverview}
+        onSelectTopic={handleSelectTopic}
+        onChangeLanguage={setLang}
+        onChangeFontScale={setFontScale}
+        onCloseMobile={handleCloseMenu}
+      />
+
+      <div className="lg:pl-64">
+        <main className="min-h-screen px-4 pb-16 pt-20 sm:px-8 sm:pt-20 lg:px-12 lg:pt-12">
+          {activeRoute === 'overview' ? (
+            <OverviewPage
+              lang={lang}
+              onSelectTopic={handleSelectTopic}
+              onOpenMenu={handleOpenMenu}
+            />
+          ) : (
+            <TopicPage
+              topic={TOPIC_MAP[activeRoute]}
+              lang={lang}
+              fontScale={fontScale}
+              onSelectOverview={handleSelectOverview}
+              onSelectTopic={handleSelectTopic}
+              onChangeFontScale={setFontScale}
+              onOpenMenu={handleOpenMenu}
+            />
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
