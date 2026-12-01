@@ -1,4 +1,4 @@
-# Tablig (`তাবলীগ` — `tablig.online`) — Full Application Context & Architecture
+# Tablig (`তাবলীগ` — `tablig.pages.dev`) — Full Application Context & Architecture
 
 > **Maintenance Rule:** Whenever any feature, topic, layout, style, font, route, or component is added, modified, or removed in this codebase, **update this file (`PROJECT_CONTEXT.md`) in the same turn** so a fresh chat or contributor can read this single document and understand the exact current state of the application.
 
@@ -7,7 +7,7 @@
 ## 1. Overview & Product Rules
 
 - **App Name:** তাবলীগ (`Tablig`)
-- **Subtitle / Brand Domain:** `tablig.online`
+- **Subtitle / Brand Domain:** `tablig.pages.dev`
 - **Purpose:** A calm, clean, mobile-first bilingual (**Bengali default + English toggle**) public Tabligh reading website.
 - **Strict Non-Goals (Do Not Add):**
   - No login, authentication, user accounts, or management/admin dashboard.
@@ -22,7 +22,7 @@
 
 - **Framework:** React 19 (`react`, `react-dom`) + TypeScript (`~7.0.2`) + Vite 8 (`vite`)
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`, imported via `@import "tailwindcss";` in `src/index.css`)
-- **Icons:** `lucide-react` (`Menu`, `X`, `ShieldCheck`, `ArrowRight`, `ArrowLeft`, `ChevronDown`)
+- **Icons:** `lucide-react` (`Menu`, `X`, `ArrowRight`, `ArrowLeft`, `ChevronDown`)
 - **Dev & Build Commands:**
   - `npm run dev` — Vite dev server on port `3000`
   - `npm run build` — Production build (`vite build`)
@@ -94,7 +94,7 @@
   - `#/` or empty hash → `'overview'` (default initial landing page)
   - `#/<topic-id>` → opens the matching topic page if `<topic-id>` exists in `TOPIC_MAP`; invalid hashes fall back to `'overview'`.
   - Listens to both `hashchange` and `popstate` so browser back/forward buttons work seamlessly.
-  - Automatically updates `<title>` (`তাবলীগ — tablig.online` on overview, `<Topic> | তাবলীগ` on topic pages).
+  - Automatically updates `<title>` (`তাবলীগ — tablig.pages.dev` on overview, `<Topic> | তাবলীগ` on topic pages).
 - **Language & Text Size Persistence:**
   - Language defaults to `'bn'`, saved in `localStorage` under `'tablig_language'`, syncing `document.documentElement.lang` (`"bn"` / `"en"`).
   - Reading text size (`fontScale`: `'sm' | 'md' | 'lg' | 'xl'`) defaults to `'md'` (`1`), saved in `localStorage` under `'tablig_font_scale'`, syncing `--reading-scale` CSS custom property (`0.9` / `1` / `1.14` / `1.28`) on `document.documentElement`.
@@ -106,10 +106,9 @@
   - Instead, `PageHeader.tsx` renders a compact `40x40px` bordered burger menu button (`bg-white`, `border-[#E5DFD3]`, `rounded-lg`) inline directly to the left of the page `<h1>` heading, **fixed at the top** (`fixed top-0 left-0 right-0 z-20 h-16 bg-[#FAF8F4]/95 backdrop-blur-sm`) with `pt-20` on `<main>` so the burger button and page title never move even 1px while scrolling. (Resets to `lg:static` on desktop.)
   - Tapping the burger button opens a slide-over drawer (`w-72 max-w-[84vw]`) with backdrop click, close button, `Escape` key handler, and body scroll lock.
 - **Sidebar Contents (Top to Bottom):**
-  1. **Compact Brand Header (`px-4 py-3.5`):** Title (`তাবলীগ` / `Tablig`) + clickable subtitle (`tablig.online`). Clicking returns to the Overview page.
+  1. **Compact Brand Header (`px-4 py-3.5`):** Title (`তাবলীগ` / `Tablig`) + clickable subtitle (`tablig.pages.dev`). Clicking returns to the Overview page.
   2. **Text-Only Topic Navigation List:** Lists all 5 topics **without icons**. Active item gets `bg-[#E8F3EE] font-semibold text-[#0F5C43]`. `"Overview"` is intentionally omitted from the sidebar list.
-  3. **Highlighted Attribution / Verification Box:** Soft emerald card (`bg-[#EAF5F0] border-[#9CC7B4] rounded-xl`) with `ShieldCheck` icon header (`তথ্যসূত্র ও তত্ত্বাবধান` / `Verified Source`) and scholar credit highlighting **কাকরাইল মাদ্রাসার সম্মানিত হুজুর আবু যর সাহেবের** (`respected Huzoor Abu Jor Saheb of Kakrail Madrasa`) in `font-semibold text-[#0F5C43]`.
-  4. **Footer Controls:** 4-step reading text size selector (`ছোট` / `স্বাভাবিক` / `বড়` / `অতি বড়` or `Small` / `Normal` / `Large` / `XL`) directly above the 2-button language switcher (`বাংলা` / `English`).
+  3. **Footer Controls:** 4-step reading text size selector (`ছোট` / `স্বাভাবিক` / `বড়` / `অতি বড়` or `Small` / `Normal` / `Large` / `XL`) directly above the 2-button language switcher (`বাংলা` / `English`). *(Note: The sidebar attribution/verification box is currently hidden from `Sidebar.tsx`, while `UI_COPY.verification` remains preserved in `src/data/topics.ts`.)*
 
 ---
 
@@ -123,7 +122,7 @@ There are currently **5 topics** (in order):
 | 2 (`০২`) | `gasht-etiquette` | গাশতের আদব | Gasht Etiquette | `false` | **Awaiting Content:** 3 clean empty white cards (`০১`–`০৩`) with emerald number badges and clean whitespace (zero placeholder text). |
 | 3 (`০৩`) | `muzakarah-topics` | মুজাকারার বিষয় | Muzakarah Topics | `false` | **Populated (Titles Index):** All 71 numbered Muzakarah topics (`০১ আমীর মানা` through `৭১ ইসলামিক পরিভাষা`) displayed in a clean 2-column grid of compact numbered cards. |
 | 4 (`০৪`) | `fajr-bayan` | ফজর বাদ বয়ান | Post-Fajr Bayan | `false` | **Populated:** Clean unnumbered card (`intro`) stating that presenting the Six Sifat verbatim is sufficient, plus an `actionLink` button (`৬ সিফাত পড়ুন` / `Read Six Sifat`) that navigates directly to `six-sifat`. |
-| 5 (`০৫`) | `maghrib-bayan` | মাগরিব বাদ বয়ান | Post-Maghrib Bayan | `true` | **Populated:** Intro card noting that Maghrib bayan may be longer or detail one/more Sifat while staying strictly within the 6 Sifat, and must always end by returning to Dawah & Tabligh with Tashkil; followed by 6 collapsible cards (`কালেমা`, `নামায`, `ইলম ও যিকির`, `ইকরামুল মুসলিমীন`, `তাসহীহে নিয়ত`, `দাওয়াত ও তাবলীগ`) elaborating each Sifat for Maghrib bayan. |
+| 5 (`০৫`) | `maghrib-bayan` | মাগরিব বাদ বয়ান | Post-Maghrib Bayan | `false` | **Populated:** Clean unnumbered card (`intro`) noting that Maghrib bayan may be longer or detail one/more Sifat while staying strictly within the 6 Sifat, and must always end by returning to Dawah & Tabligh with Tashkil. |
 
 *(Note: `talim-etiquette` and `principles-mashwara` were previously removed per user request.)*
 

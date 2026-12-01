@@ -1,4 +1,4 @@
-import { ShieldCheck, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { TOPICS, UI_COPY } from '../data/topics';
 import type { FontScale, Language, PageRoute, TopicId } from '../types/content';
 
@@ -66,7 +66,7 @@ export function Sidebar({
         )}
       </div>
 
-      {/* Scrollable Navigation + Verification Box */}
+      {/* Scrollable Navigation */}
       <div className="flex-1 overflow-y-auto px-3 py-3.5">
         <nav aria-label={UI_COPY.navigation.sidebarLabel[lang]}>
           <ul className="space-y-1">
@@ -91,36 +91,6 @@ export function Sidebar({
             })}
           </ul>
         </nav>
-
-        {/* Highlighted Attribution / Verification Box */}
-        <div className="mt-5 rounded-xl border border-[#9CC7B4] bg-[#EAF5F0] px-3.5 py-3">
-          <div className="flex items-center gap-1.5 text-[#0F5C43]">
-            <ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-            <span className="text-[12.5px] font-semibold leading-tight">
-              {UI_COPY.verification.heading[lang]}
-            </span>
-          </div>
-
-          <p className="mt-2 text-[12.5px] leading-[1.65] text-[#1C2421]">
-            {lang === 'bn' ? (
-              <>
-                {UI_COPY.verification.bnBefore}
-                <span className="font-semibold text-[#0F5C43]">
-                  {UI_COPY.verification.bnHighlight}
-                </span>
-                {UI_COPY.verification.bnAfter}
-              </>
-            ) : (
-              <>
-                {UI_COPY.verification.enBefore}
-                <span className="font-semibold text-[#0F5C43]">
-                  {UI_COPY.verification.enHighlight}
-                </span>
-                {UI_COPY.verification.enAfter}
-              </>
-            )}
-          </p>
-        </div>
       </div>
 
       {/* Footer Controls: Font Size + Language Switcher */}

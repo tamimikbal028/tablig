@@ -1,6 +1,6 @@
 {
   "name": "Tablig",
-  "description": "A calm, clean bilingual (Bengali & English) public Tabligh reading web app — tablig.online.",
+  "description": "A calm, clean bilingual (Bengali & English) public Tabligh reading web app — tablig.pages.dev.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
