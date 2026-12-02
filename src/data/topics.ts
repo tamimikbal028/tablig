@@ -603,7 +603,7 @@ export const TOPICS: TopicData[] = [
       {
         "id": "maghrib-bayan-sample-1",
         "number": 1,
-        "heading": "নমুনা বয়ান — বুয়েট ২২",
+        "heading": "নমুনা বয়ান",
         "speaker": "Sohan",
         "groups": [
           {
