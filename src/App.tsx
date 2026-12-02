@@ -8,6 +8,11 @@ import type { FontScale, Language, PageRoute, TopicId } from './types/content';
 const LANGUAGE_STORAGE_KEY = 'tablig_language';
 const FONT_SCALE_STORAGE_KEY = 'tablig_font_scale';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 const FONT_SCALE_VALUES: Record<FontScale, string> = {
   sm: '0.9',
   md: '1',
@@ -56,6 +61,7 @@ export default function App() {
   const [fontScale, setFontScale] = useState<FontScale>(getInitialFontScale);
   const [activeRoute, setActiveRoute] = useState<PageRoute>(parsePathRoute);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   // Sync HTML lang attribute and document title
   useEffect(() => {
@@ -142,6 +148,35 @@ export default function App() {
     [navigateTo]
   );
 
+  // Capture browser PWA install prompt when available
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as BeforeInstallPromptEvent);
+    };
+    const handleAppInstalled = () => {
+      setInstallPrompt(null);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+    };
+  }, []);
+
+  const handleInstallApp = useCallback(async () => {
+    if (!installPrompt) {
+      return;
+    }
+    await installPrompt.prompt();
+    const { outcome } = await installPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setInstallPrompt(null);
+    }
+  }, [installPrompt]);
+
   const handleOpenMenu = useCallback(() => {
     setMobileMenuOpen(true);
   }, []);
@@ -157,10 +192,12 @@ export default function App() {
         lang={lang}
         fontScale={fontScale}
         mobileOpen={mobileMenuOpen}
+        canInstall={Boolean(installPrompt)}
         onSelectOverview={handleSelectOverview}
         onSelectTopic={handleSelectTopic}
         onChangeLanguage={setLang}
         onChangeFontScale={setFontScale}
+        onInstallApp={handleInstallApp}
         onCloseMobile={handleCloseMenu}
       />
 

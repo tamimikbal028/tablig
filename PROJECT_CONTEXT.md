@@ -22,7 +22,7 @@
 
 - **Framework:** React 19 (`react`, `react-dom`) + TypeScript (`~7.0.2`) + Vite 8 (`vite`)
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`, imported via `@import "tailwindcss";` in `src/index.css`)
-- **Icons:** `lucide-react` (`Menu`, `X`, `ArrowRight`, `ArrowLeft`, `ChevronDown`, `Search`, `Phone`, `Copy`, `Check`, `MapPin`)
+- **Icons:** `lucide-react` (`Menu`, `X`, `ArrowRight`, `ArrowLeft`, `ChevronDown`, `Download`, `Search`, `Phone`, `Copy`, `Check`, `MapPin`)
 - **Dev & Build Commands:**
   - `npm run dev` — Vite dev server on port `3000`
   - `npm run build` — Production build (`vite build`)
@@ -62,29 +62,32 @@
 
 ```text
 /
-├── index.html                  # HTML entry, <html lang="bn">, title/meta, font preload + Google Fonts
+├── index.html                  # HTML entry, <html lang="bn">, title/meta, PWA manifest/icons, font preload + Google Fonts
 ├── metadata.json               # App metadata (Name: "Tablig")
 ├── package.json                # Dependencies & scripts (dev/build/lint)
-├── vite.config.ts              # Vite + React + Tailwind v4 plugin config
+├── vite.config.ts              # Vite + React + Tailwind v4 + build-time SW precache injection
 ├── PROJECT_CONTEXT.md          # Single source of truth for app architecture & behavior (this file)
 ├── public/
+│   ├── manifest.webmanifest    # PWA manifest (standalone, theme #0F5C43, bg #FAF8F4)
+│   ├── sw.js                   # Offline-first Service Worker (precached shell/assets + SPA navigation fallback)
+│   ├── icons/                  # PWA icons (icon.svg, icon-32.png, apple-touch-icon.png, 192, 512, maskable-512)
 │   └── fonts/
 │       └── Kalpurush-v0.258.woff2   # Locally hosted Kalpurush Bengali webfont (111KB)
 └── src/
-    ├── main.tsx                # React root mount
+    ├── main.tsx                # React root mount + production Service Worker registration
     ├── index.css               # @font-face Kalpurush, --reading-scale var, @theme font vars, base rules, reduced-motion
-    ├── App.tsx                 # Root state (lang, fontScale, activeRoute, mobileMenuOpen), clean path routing, layout shell
+    ├── App.tsx                 # Root state, clean path routing, PWA install prompt capture, layout shell
     ├── types/
     │   └── content.ts          # TypeScript types: Language, FontScale, TopicId, PageRoute, TopicData, TopicSection, etc.
     ├── utils/
     │   └── formatters.ts       # toBengaliDigits, formatNumber, formatBadgeNumber
     ├── data/
-    │   ├── topics.ts           # TOPICS array, TOPIC_MAP lookup, and bilingual UI_COPY
+    │   ├── topics.ts           # TOPICS, VISIBLE_TOPICS (excludes hidden), TOPIC_MAP, and bilingual UI_COPY
     │   └── varsityContacts.ts  # VARSITY_DIRECTORY dataset & CONTACTS_UI_COPY (university coordinators)
     └── components/
-        ├── Sidebar.tsx         # Desktop fixed sidebar (w-64) + Mobile slide-over drawer
+        ├── Sidebar.tsx         # Desktop fixed sidebar (w-64) + Mobile drawer + optional Install App button
         ├── PageHeader.tsx      # Inline mobile burger button (40x40px) + page <h1> title
-        ├── OverviewPage.tsx    # Initial landing view: 2-column grid of all 6 topics
+        ├── OverviewPage.tsx    # Initial landing view: 2-column grid of VISIBLE_TOPICS
         ├── TopicPage.tsx       # Topic detail view: intro, sections (static or collapsible), actionLink, prev/next nav
         └── VarsityDirectory.tsx # Searchable university contact cards with copy & tel: call actions
 ```
@@ -113,8 +116,8 @@
   - Tapping the burger button opens a slide-over drawer (`w-72 max-w-[84vw]`) with backdrop click, close button, `Escape` key handler, and body scroll lock.
 - **Sidebar Contents (Top to Bottom):**
   1. **Compact Brand Header (`px-4 py-3.5`):** Title (`তাবলীগ` / `Tablig`) + clickable subtitle (`tablig.pages.dev`). Clicking returns to the Overview page.
-  2. **Text-Only Topic Navigation List:** Lists all 6 topics **without icons**. Active item gets `bg-[#E8F3EE] font-semibold text-[#0F5C43]`. `"Overview"` is intentionally omitted from the sidebar list.
-  3. **Footer Controls:** 4-step reading text size selector (`ছোট` / `স্বাভাবিক` / `বড়` / `অতি বড়` or `Small` / `Normal` / `Large` / `XL`) directly above the 2-button language switcher (`বাংলা` / `English`). _(Note: The sidebar attribution/verification box is currently hidden from `Sidebar.tsx`, while `UI_COPY.verification` remains preserved in `src/data/topics.ts`.)_
+  2. **Text-Only Topic Navigation List:** Lists all `VISIBLE_TOPICS` (currently 5 visible; `varsity-contacts` has `hidden: true` until real phone numbers are added) **without icons**. Active item gets `bg-[#E8F3EE] font-semibold text-[#0F5C43]`. `"Overview"` is intentionally omitted from the sidebar list.
+  3. **Footer Controls:** Optional `"অ্যাপ ইনস্টল করুন"` / `"Install App"` button (only rendered when browser `beforeinstallprompt` is active), 4-step reading text size selector (`ছোট` / `স্বাভাবিক` / `বড়` / `অতি বড়` or `Small` / `Normal` / `Large` / `XL`) directly above the 2-button language switcher (`বাংলা` / `English`). *(Note: The sidebar attribution/verification box is currently hidden from `Sidebar.tsx`, while `UI_COPY.verification` remains preserved in `src/data/topics.ts`.)*
 
 ---
 
@@ -129,7 +132,7 @@ There are currently **6 topics** (in order):
 | 3 (`০৩`) | `muzakarah-topics` | মুজাকারার বিষয়   | Muzakarah Topics   |      `false`       | **Populated (Titles Index):** All 71 numbered Muzakarah topics (`০১ আমীর মানা` through `৭১ ইসলামিক পরিভাষা`) displayed in a clean 2-column grid of compact numbered cards.                                                   |
 | 4 (`০৪`) | `fajr-bayan`       | ফজর বাদ বয়ান      | Post-Fajr Bayan    |      `false`       | **Populated:** Clean unnumbered card (`intro`) stating that presenting the Six Sifat verbatim is sufficient, plus an `actionLink` button (`৬ সিফাত পড়ুন` / `Read Six Sifat`) that navigates directly to `six-sifat`.         |
 | 5 (`০৫`) | `maghrib-bayan`    | মাগরিব বাদ বয়ান   | Post-Maghrib Bayan |      `false`       | **Populated:** Clean unnumbered card (`intro`) noting that Maghrib bayan may be longer or detail one/more Sifat while staying strictly within the 6 Sifat, and must always end by returning to Dawah & Tabligh with Tashkil. |
-| 6 (`০৬`) | `varsity-contacts` | ভার্সিটি যোগাযোগ | Varsity Contacts   |      `false`       | **Populated (Sample Directory):** Searchable `VarsityDirectory` of 6 universities (`DU`, `BUET`, `JU`, `RU`, `CU`, `SUST`) showing companion name, department, dummy phone numbers, copy buttons, and `tel:` call links (no intro card). |
+| 6 (`০৬`) | `varsity-contacts` | ভার্সিটি যোগাযোগ | Varsity Contacts   |      `false`       | **Hidden (`hidden: true`) & Ready:** Searchable `VarsityDirectory` of 6 universities (`DU`, `BUET`, `JU`, `RU`, `CU`, `SUST`) with dummy numbers, copy buttons, and `tel:` call links; hidden from navigation until real numbers are supplied. |
 
 _(Note: `talim-etiquette` and `principles-mashwara` were previously removed per user request.)_
 
@@ -139,8 +142,8 @@ _(Note: `talim-etiquette` and `principles-mashwara` were previously removed per 
 
 ### `OverviewPage.tsx`
 
-- Renders inline `PageHeader` (`তাবলীগ` / `Tablig`) + compact responsive 2-column grid (`max-w-3xl`, `grid-cols-1 sm:grid-cols-2 gap-2.5`) of all 6 topics in `TOPICS`.
-- Each compact card (`min-h-[54px] px-4 py-2.5`) displays an emerald numbered badge (`০১`–`০৬`), topic title, and a subtle `ArrowRight` icon.
+- Renders inline `PageHeader` (`তাবলীগ` / `Tablig`) + compact responsive 2-column grid (`max-w-3xl`, `grid-cols-1 sm:grid-cols-2 gap-2.5`) of all `VISIBLE_TOPICS` in `TOPICS`.
+- Each compact card (`min-h-[54px] px-4 py-2.5`) displays an emerald numbered badge (`০১`–`০৫`), topic title, and a subtle `ArrowRight` icon.
 
 ### `TopicPage.tsx`
 

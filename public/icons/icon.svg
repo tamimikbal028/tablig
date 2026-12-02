@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0F5C43" />
+  <rect x="34" y="34" width="444" height="444" rx="88" fill="none" stroke="#9CC7B4" stroke-opacity="0.28" stroke-width="6" />
+  <!-- Crescent Moon -->
+  <path
+    d="M278 104c-32 4-56 32-56 64 0 36 29 65 65 65 18 0 34-7 46-19-14 4-28 2-40-6-20-13-28-39-19-62 5-14 15-26 28-33-8-6-16-9-24-9Z"
+    fill="#9CC7B4"
+    fill-opacity="0.9"
+  />
+  <!-- Open Book Pages -->
+  <path
+    d="M118 242c0-10 8-18 18-18h54c30 0 52 12 66 30 14-18 36-30 66-30h54c10 0 18 8 18 18v126c0 10-8 18-18 18h-58c-26 0-48 9-62 24-14-15-36-24-62-24h-58c-10 0-18-8-18-18V242Z"
+    fill="#FAF8F4"
+  />
+  <!-- Book Spine -->
+  <path d="M256 254v156" stroke="#0F5C43" stroke-width="10" stroke-linecap="round" />
+  <!-- Subtle Text Lines -->
+  <path d="M154 274h58M154 308h64M154 342h52" stroke="#0F5C43" stroke-opacity="0.34" stroke-width="10" stroke-linecap="round" />
+  <path d="M300 274h58M294 308h64M306 342h52" stroke="#0F5C43" stroke-opacity="0.34" stroke-width="10" stroke-linecap="round" />
+</svg>

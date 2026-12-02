@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
-import { TOPICS, UI_COPY } from '../data/topics';
+import { VISIBLE_TOPICS, UI_COPY } from '../data/topics';
 import type { Language, TopicData, TopicId } from '../types/content';
 import { formatBadgeNumber, formatNumber } from '../utils/formatters';
 import { PageHeader } from './PageHeader';
@@ -21,9 +21,12 @@ export function TopicPage({
   onSelectTopic,
   onOpenMenu,
 }: TopicPageProps) {
-  const currentIndex = TOPICS.findIndex((item) => item.id === topic.id);
-  const prevTopic = currentIndex > 0 ? TOPICS[currentIndex - 1] : null;
-  const nextTopic = currentIndex < TOPICS.length - 1 ? TOPICS[currentIndex + 1] : null;
+  const currentIndex = VISIBLE_TOPICS.findIndex((item) => item.id === topic.id);
+  const prevTopic = currentIndex > 0 ? VISIBLE_TOPICS[currentIndex - 1] : null;
+  const nextTopic =
+    currentIndex >= 0 && currentIndex < VISIBLE_TOPICS.length - 1
+      ? VISIBLE_TOPICS[currentIndex + 1]
+      : null;
 
   const isCollapsible = Boolean(topic.collapsibleCards);
   const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});

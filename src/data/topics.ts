@@ -825,6 +825,7 @@ export const TOPICS: TopicData[] = [
   {
     id: "varsity-contacts",
     order: 6,
+    hidden: true,
     title: {
       bn: "ভার্সিটি যোগাযোগ",
       en: "Varsity Contacts",
@@ -832,6 +833,8 @@ export const TOPICS: TopicData[] = [
     sections: [],
   },
 ];
+
+export const VISIBLE_TOPICS: TopicData[] = TOPICS.filter((topic) => !topic.hidden);
 
 export const TOPIC_MAP: Record<TopicId, TopicData> = TOPICS.reduce(
   (acc, topic) => {

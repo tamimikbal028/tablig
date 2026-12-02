@@ -1,5 +1,5 @@
-import { X } from 'lucide-react';
-import { TOPICS, UI_COPY } from '../data/topics';
+import { Download, X } from 'lucide-react';
+import { VISIBLE_TOPICS, UI_COPY } from '../data/topics';
 import type { FontScale, Language, PageRoute, TopicId } from '../types/content';
 
 interface SidebarProps {
@@ -7,10 +7,12 @@ interface SidebarProps {
   lang: Language;
   fontScale: FontScale;
   mobileOpen: boolean;
+  canInstall: boolean;
   onSelectOverview: () => void;
   onSelectTopic: (topicId: TopicId) => void;
   onChangeLanguage: (lang: Language) => void;
   onChangeFontScale: (scale: FontScale) => void;
+  onInstallApp: () => void;
   onCloseMobile: () => void;
 }
 
@@ -21,10 +23,12 @@ export function Sidebar({
   lang,
   fontScale,
   mobileOpen,
+  canInstall,
   onSelectOverview,
   onSelectTopic,
   onChangeLanguage,
   onChangeFontScale,
+  onInstallApp,
   onCloseMobile,
 }: SidebarProps) {
   const handleOverviewClick = () => {
@@ -70,7 +74,7 @@ export function Sidebar({
       <div className="flex-1 overflow-y-auto px-3 py-3.5">
         <nav aria-label={UI_COPY.navigation.sidebarLabel[lang]}>
           <ul className="space-y-1">
-            {TOPICS.map((topic) => {
+            {VISIBLE_TOPICS.map((topic) => {
               const isActive = activeRoute === topic.id;
               return (
                 <li key={topic.id}>
@@ -93,8 +97,22 @@ export function Sidebar({
         </nav>
       </div>
 
-      {/* Footer Controls: Font Size + Language Switcher */}
+      {/* Footer Controls: Optional Install Button + Font Size + Language Switcher */}
       <div className="space-y-2.5 border-t border-[#E5DFD3] px-3 py-3">
+        {canInstall && (
+          <button
+            type="button"
+            onClick={() => {
+              onInstallApp();
+              onCloseMobile();
+            }}
+            className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#9CC7B4] bg-[#EAF5F0] px-3 py-2 text-[13px] font-semibold text-[#0F5C43] transition-colors duration-150 hover:border-[#0F5C43] hover:bg-[#E1F1E9]"
+          >
+            <Download className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+            <span>{lang === 'bn' ? 'অ্যাপ ইনস্টল করুন' : 'Install App'}</span>
+          </button>
+        )}
+
         <div>
           <div className="mb-1 px-0.5 text-[11.5px] font-medium text-[#5A6560]">
             {UI_COPY.fontSize.label[lang]}

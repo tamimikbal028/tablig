@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import { TOPICS, UI_COPY } from '../data/topics';
+import { VISIBLE_TOPICS, UI_COPY } from '../data/topics';
 import type { Language, TopicId } from '../types/content';
 import { formatBadgeNumber } from '../utils/formatters';
 import { PageHeader } from './PageHeader';
@@ -21,7 +21,7 @@ export function OverviewPage({ lang, onSelectTopic, onOpenMenu }: OverviewPagePr
       />
 
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        {TOPICS.map((topic) => (
+        {VISIBLE_TOPICS.map((topic) => (
           <button
             key={topic.id}
             type="button"

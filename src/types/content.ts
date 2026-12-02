@@ -41,6 +41,7 @@ export interface TopicSection {
 export interface TopicData {
   id: TopicId;
   order: number;
+  hidden?: boolean;
   title: BilingualText;
   intro?: BilingualText[];
   collapsibleCards?: boolean;
