@@ -1,11 +1,4 @@
-import type { TopicData, TopicId, TopicSection } from '../types/content';
-
-function createEmptySections(prefix: string, count: number): TopicSection[] {
-  return Array.from({ length: count }, (_, idx) => ({
-    id: `${prefix}-${idx + 1}`,
-    number: idx + 1,
-  }));
-}
+import type { TopicData, TopicId } from '../types/content';
 
 export const TOPICS: TopicData[] = [
   {
@@ -218,7 +211,10 @@ export const TOPICS: TopicData[] = [
     "id": "gasht-etiquette",
     "order": 2,
     "title": "গাশতের আদব",
-    "sections": createEmptySections("gasht-etiquette", 3)
+    "intro": [
+      "গাশতের আদবের বিস্তারিত লেখা এখনো যোগ করা হয়নি।"
+    ],
+    "sections": []
   },
   {
     "id": "muzakarah-topics",
