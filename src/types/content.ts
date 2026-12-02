@@ -36,6 +36,7 @@ export interface TopicData {
   hidden?: boolean;
   title: string;
   intro?: string[];
+  note?: string;
   collapsibleCards?: boolean;
   actionLink?: {
     targetTopicId: TopicId;

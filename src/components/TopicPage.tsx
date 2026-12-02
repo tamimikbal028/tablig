@@ -99,6 +99,14 @@ export function TopicPage({
         </div>
       )}
 
+      {topic.note && (
+        <div className="mb-5 rounded-xl border border-[#9CC7B4] bg-[#EAF5F0] px-5 py-4 sm:mb-6 sm:px-6">
+          <p className="text-[calc(14.5px*var(--reading-scale))] font-medium leading-[1.8] text-[#0F5C43] sm:text-[calc(15px*var(--reading-scale))]">
+            {topic.note}
+          </p>
+        </div>
+      )}
+
       {topic.sections.length > 0 &&
         (isHeadingOnlyList ? (
           <div className="overflow-hidden rounded-xl border border-[#E5DFD3] bg-white">
