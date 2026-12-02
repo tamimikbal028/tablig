@@ -110,7 +110,7 @@
 - **Desktop (`lg:` and above):** Fixed left sidebar (`w-64`, `bg-[#F3EFE6]`, right border `#E5DFD3`). Main content is offset by `lg:pl-64`.
 - **Mobile / Tablet (`<lg`):**
   - **No separate white mobile top navbar.**
-  - Instead, `PageHeader.tsx` renders a compact `40x40px` bordered burger menu button (`bg-white`, `border-[#E5DFD3]`, `rounded-lg`) inline directly to the left of the page `<h1>` heading, **fixed at the top** (`fixed top-0 left-0 right-0 z-20 h-16 bg-[#FAF8F4]/95 backdrop-blur-sm`) with `pt-20` on `<main>` so the burger button and page title never move even 1px while scrolling. (Resets to `lg:static` on desktop.)
+  - Instead, `PageHeader.tsx` renders a compact `40x40px` bordered burger menu button (`bg-white`, `border-[#E5DFD3]`, `rounded-lg`) inline directly to the left of the page `<h1>` heading, **fixed at the top** (`fixed top-0 left-0 right-0 z-20 h-16 transform-gpu border-b border-[#E5DFD3] bg-[#FAF8F4]`) with `pt-20` on `<main>` and `overscroll-behavior-y: none` / `overflow-x: clip` in `src/index.css` so the header stays rock-solid without jitter in installed mobile PWAs. (Resets to `lg:static lg:border-b-0 lg:transform-none` on desktop.)
   - Tapping the burger button opens a slide-over drawer (`w-72 max-w-[84vw]`) with backdrop click, close button, `Escape` key handler, and body scroll lock.
 - **Sidebar Contents (Top to Bottom):**
   1. **Compact Brand Header (`px-4 py-3.5`):** Title (`তাবলীগ`) + clickable subtitle (`tablig.pages.dev`). Clicking returns to the Overview page.

@@ -22,8 +22,15 @@
     color: #1C2421;
     font-family: var(--font-bengali);
     scroll-behavior: smooth;
+    overflow-x: clip;
+    overscroll-behavior-y: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: clip;
+    overscroll-behavior-y: none;
   }
 
   h1,

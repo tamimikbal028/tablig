@@ -13,7 +13,7 @@ export function PageHeader({
   maxWidthClass = 'max-w-3xl',
 }: PageHeaderProps) {
   return (
-    <header className="fixed top-0 left-0 right-0 z-20 flex h-16 items-center bg-[#FAF8F4]/95 px-4 backdrop-blur-sm sm:px-8 lg:static lg:mb-8 lg:h-auto lg:bg-transparent lg:px-0 lg:backdrop-blur-none">
+    <header className="fixed top-0 left-0 right-0 z-20 flex h-16 transform-gpu items-center border-b border-[#E5DFD3] bg-[#FAF8F4] px-4 sm:px-8 lg:static lg:mb-8 lg:h-auto lg:transform-none lg:border-b-0 lg:bg-transparent lg:px-0">
       <div className={`mx-auto flex w-full items-center gap-3.5 ${maxWidthClass}`}>
         <button
           type="button"
