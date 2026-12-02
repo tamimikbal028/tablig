@@ -1,4 +1,4 @@
-import { Download, MessageSquare, X } from 'lucide-react';
+import { Download, X } from 'lucide-react';
 import { VISIBLE_TOPICS, UI_COPY } from '../data/topics';
 import type { FontScale, PageRoute, TopicId } from '../types/content';
 
@@ -11,7 +11,6 @@ interface SidebarProps {
   onSelectTopic: (topicId: TopicId) => void;
   onChangeFontScale: (scale: FontScale) => void;
   onInstallApp: () => void;
-  onOpenFeedback: () => void;
   onCloseMobile: () => void;
 }
 
@@ -26,7 +25,6 @@ export function Sidebar({
   onSelectTopic,
   onChangeFontScale,
   onInstallApp,
-  onOpenFeedback,
   onCloseMobile,
 }: SidebarProps) {
   const handleOverviewClick = () => {
@@ -137,18 +135,6 @@ export function Sidebar({
             ))}
           </div>
         </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            onCloseMobile();
-            onOpenFeedback();
-          }}
-          className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#E5DFD3] bg-white px-3 py-2 text-[13px] font-medium text-[#1C2421] transition-colors duration-150 hover:border-[#9CC7B4] hover:text-[#0F5C43]"
-        >
-          <MessageSquare className="h-4 w-4 shrink-0 text-[#0F5C43]" strokeWidth={1.9} aria-hidden="true" />
-          <span>{UI_COPY.feedback.buttonLabel}</span>
-        </button>
       </div>
     </div>
   );
