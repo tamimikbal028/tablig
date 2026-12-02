@@ -225,6 +225,14 @@ export function TopicPage({
                                     </p>
                                   )}
 
+                                  {part.paragraphs && part.paragraphs.length > 0 && (
+                                    <div className="space-y-3.5 text-[calc(15.5px*var(--reading-scale))] leading-[1.88] text-[#1C2421] sm:text-[calc(16px*var(--reading-scale))]">
+                                      {part.paragraphs.map((paragraph, pIdx) => (
+                                        <p key={pIdx}>{paragraph}</p>
+                                      ))}
+                                    </div>
+                                  )}
+
                                   {part.items && part.items.length > 0 && (
                                     <ol className="space-y-2.5">
                                       {part.items.map((item, itemIdx) => (

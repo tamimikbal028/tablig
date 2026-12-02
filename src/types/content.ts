@@ -13,6 +13,7 @@ export type PageRoute = 'overview' | TopicId;
 export interface SectionPart {
   label: string;
   body?: string;
+  paragraphs?: string[];
   items?: string[];
 }
 
@@ -24,6 +25,7 @@ export interface TopicSection {
   id: string;
   number: number;
   heading?: string;
+  speaker?: string;
   groups?: SectionGroup[];
   paragraphs?: string[];
 }
