@@ -822,6 +822,15 @@ export const TOPICS: TopicData[] = [
     ],
     sections: [],
   },
+  {
+    id: "varsity-contacts",
+    order: 6,
+    title: {
+      bn: "ভার্সিটি যোগাযোগ",
+      en: "Varsity Contacts",
+    },
+    sections: [],
+  },
 ];
 
 export const TOPIC_MAP: Record<TopicId, TopicData> = TOPICS.reduce(

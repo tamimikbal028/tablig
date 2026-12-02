@@ -1,29 +1,24 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
 import { TOPICS, UI_COPY } from '../data/topics';
-import type { FontScale, Language, TopicData, TopicId } from '../types/content';
+import type { Language, TopicData, TopicId } from '../types/content';
 import { formatBadgeNumber, formatNumber } from '../utils/formatters';
 import { PageHeader } from './PageHeader';
+import { VarsityDirectory } from './VarsityDirectory';
 
 interface TopicPageProps {
   topic: TopicData;
   lang: Language;
-  fontScale: FontScale;
   onSelectOverview: () => void;
   onSelectTopic: (topicId: TopicId) => void;
-  onChangeFontScale: (scale: FontScale) => void;
   onOpenMenu: () => void;
 }
-
-const FONT_SCALE_ORDER: FontScale[] = ['sm', 'md', 'lg', 'xl'];
 
 export function TopicPage({
   topic,
   lang,
-  fontScale,
   onSelectOverview,
   onSelectTopic,
-  onChangeFontScale,
   onOpenMenu,
 }: TopicPageProps) {
   const currentIndex = TOPICS.findIndex((item) => item.id === topic.id);
@@ -61,10 +56,6 @@ export function TopicPage({
     setExpandedIds(nextState);
   };
 
-  const scaleIndex = FONT_SCALE_ORDER.indexOf(fontScale);
-  const canDecreaseFont = scaleIndex > 0;
-  const canIncreaseFont = scaleIndex < FONT_SCALE_ORDER.length - 1;
-
   const isHeadingOnlyList =
     !isCollapsible &&
     topic.sections.length > 0 &&
@@ -74,14 +65,7 @@ export function TopicPage({
       return Boolean(section.heading) && !hasGroups && !hasParagraphs;
     });
 
-  const hasReadableContent =
-    (topic.intro?.length ?? 0) > 0 ||
-    isHeadingOnlyList ||
-    topic.sections.some(
-      (s) => (s.groups?.length ?? 0) > 0 || (s.paragraphs?.[lang]?.length ?? 0) > 0
-    );
-
-  const showUtilityBar = hasReadableContent || (isCollapsible && topic.sections.length > 1);
+  const showExpandToggle = isCollapsible && topic.sections.length > 1;
 
   return (
     <article className="mx-auto w-full max-w-3xl">
@@ -91,53 +75,17 @@ export function TopicPage({
         onOpenMenu={onOpenMenu}
       />
 
-      {showUtilityBar && (
-        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2">
-          {hasReadableContent ? (
-            <div
-              role="group"
-              aria-label={UI_COPY.fontSize.label[lang]}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#E5DFD3] bg-white p-0.5"
-            >
-              <button
-                type="button"
-                onClick={() =>
-                  canDecreaseFont && onChangeFontScale(FONT_SCALE_ORDER[scaleIndex - 1])
-                }
-                disabled={!canDecreaseFont}
-                aria-label={UI_COPY.fontSize.decreaseAria[lang]}
-                className="inline-flex min-h-[34px] min-w-[36px] items-center justify-center rounded-md px-2 text-[13px] font-semibold text-[#1C2421] transition-colors duration-150 hover:bg-[#F3EFE6] disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {UI_COPY.fontSize.decrease[lang]}
-              </button>
-              <span className="h-4 w-px bg-[#E5DFD3]" aria-hidden="true" />
-              <button
-                type="button"
-                onClick={() =>
-                  canIncreaseFont && onChangeFontScale(FONT_SCALE_ORDER[scaleIndex + 1])
-                }
-                disabled={!canIncreaseFont}
-                aria-label={UI_COPY.fontSize.increaseAria[lang]}
-                className="inline-flex min-h-[34px] min-w-[36px] items-center justify-center rounded-md px-2 text-[13px] font-semibold text-[#1C2421] transition-colors duration-150 hover:bg-[#F3EFE6] disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {UI_COPY.fontSize.increase[lang]}
-              </button>
-            </div>
-          ) : (
-            <span />
-          )}
-
-          {isCollapsible && topic.sections.length > 1 && (
-            <button
-              type="button"
-              onClick={handleToggleAll}
-              className="inline-flex min-h-[36px] items-center rounded-lg px-2.5 py-1 text-[13.5px] font-medium text-[#0F5C43] transition-colors duration-150 hover:bg-[#EAF5F0]"
-            >
-              {allExpanded
-                ? UI_COPY.navigation.collapseAll[lang]
-                : UI_COPY.navigation.expandAll[lang]}
-            </button>
-          )}
+      {showExpandToggle && (
+        <div className="mb-3.5 flex justify-end">
+          <button
+            type="button"
+            onClick={handleToggleAll}
+            className="inline-flex min-h-[36px] items-center rounded-lg px-2.5 py-1 text-[13.5px] font-medium text-[#0F5C43] transition-colors duration-150 hover:bg-[#EAF5F0]"
+          >
+            {allExpanded
+              ? UI_COPY.navigation.collapseAll[lang]
+              : UI_COPY.navigation.expandAll[lang]}
+          </button>
         </div>
       )}
 
@@ -314,6 +262,8 @@ export function TopicPage({
             })}
           </div>
         ))}
+
+      {topic.id === 'varsity-contacts' && <VarsityDirectory lang={lang} />}
 
       {topic.actionLink && (
         <div className="mt-6">

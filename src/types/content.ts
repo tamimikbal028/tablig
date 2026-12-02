@@ -7,7 +7,8 @@ export type TopicId =
   | 'gasht-etiquette'
   | 'muzakarah-topics'
   | 'fajr-bayan'
-  | 'maghrib-bayan';
+  | 'maghrib-bayan'
+  | 'varsity-contacts';
 
 export type PageRoute = 'overview' | TopicId;
 
@@ -48,4 +49,19 @@ export interface TopicData {
     label: BilingualText;
   };
   sections: TopicSection[];
+}
+
+export interface VarsityContact {
+  id: string;
+  name: BilingualText;
+  department?: BilingualText;
+  phone: string;
+}
+
+export interface VarsityDirectoryGroup {
+  id: string;
+  university: BilingualText;
+  shortCode: string;
+  location: BilingualText;
+  contacts: VarsityContact[];
 }

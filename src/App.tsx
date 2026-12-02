@@ -15,10 +15,14 @@ const FONT_SCALE_VALUES: Record<FontScale, string> = {
   xl: '1.28',
 };
 
-function parseHashRoute(): PageRoute {
-  const cleaned = window.location.hash.replace(/^#\/?/, '').trim();
-  if (cleaned && cleaned in TOPIC_MAP) {
-    return cleaned as TopicId;
+function parsePathRoute(): PageRoute {
+  const pathCleaned = window.location.pathname.replace(/^\/+|\/+$/g, '').trim();
+  if (pathCleaned && pathCleaned in TOPIC_MAP) {
+    return pathCleaned as TopicId;
+  }
+  const hashCleaned = window.location.hash.replace(/^#\/?/, '').trim();
+  if (hashCleaned && hashCleaned in TOPIC_MAP) {
+    return hashCleaned as TopicId;
   }
   return 'overview';
 }
@@ -50,7 +54,7 @@ function getInitialFontScale(): FontScale {
 export default function App() {
   const [lang, setLang] = useState<Language>(getInitialLanguage);
   const [fontScale, setFontScale] = useState<FontScale>(getInitialFontScale);
-  const [activeRoute, setActiveRoute] = useState<PageRoute>(parseHashRoute);
+  const [activeRoute, setActiveRoute] = useState<PageRoute>(parsePathRoute);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Sync HTML lang attribute and document title
@@ -84,16 +88,14 @@ export default function App() {
     }
   }, [fontScale]);
 
-  // Listen to browser back/forward and hash navigation
+  // Listen to browser back/forward navigation
   useEffect(() => {
     const handleRouteChange = () => {
-      setActiveRoute(parseHashRoute());
+      setActiveRoute(parsePathRoute());
       setMobileMenuOpen(false);
     };
-    window.addEventListener('hashchange', handleRouteChange);
     window.addEventListener('popstate', handleRouteChange);
     return () => {
-      window.removeEventListener('hashchange', handleRouteChange);
       window.removeEventListener('popstate', handleRouteChange);
     };
   }, []);
@@ -122,9 +124,9 @@ export default function App() {
 
   const navigateTo = useCallback((route: PageRoute) => {
     setActiveRoute(route);
-    const nextHash = route === 'overview' ? '#/' : `#/${route}`;
-    if (window.location.hash !== nextHash) {
-      window.history.pushState(null, '', nextHash);
+    const nextPath = route === 'overview' ? '/' : `/${route}`;
+    if (window.location.pathname !== nextPath || window.location.hash) {
+      window.history.pushState(null, '', nextPath);
     }
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
@@ -174,10 +176,8 @@ export default function App() {
             <TopicPage
               topic={TOPIC_MAP[activeRoute]}
               lang={lang}
-              fontScale={fontScale}
               onSelectOverview={handleSelectOverview}
               onSelectTopic={handleSelectTopic}
-              onChangeFontScale={setFontScale}
               onOpenMenu={handleOpenMenu}
             />
           )}
