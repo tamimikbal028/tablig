@@ -9,8 +9,7 @@
 }
 
 @theme {
-  --font-bengali: "Kalpurush", "Noto Sans Bengali", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-latin: "Plus Jakarta Sans", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
+  --font-bengali: "Kalpurush", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
@@ -25,10 +24,6 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-  }
-
-  html[lang="en"] {
-    font-family: var(--font-latin);
   }
 
   h1,

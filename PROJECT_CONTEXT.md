@@ -8,10 +8,10 @@
 
 - **App Name:** তাবলীগ (`Tablig`)
 - **Subtitle / Brand Domain:** `tablig.pages.dev`
-- **Purpose:** A calm, clean, mobile-first bilingual (**Bengali default + English toggle**) public Tabligh reading website.
+- **Purpose:** A calm, clean, mobile-first **Bengali-only** public Tabligh reading website & installable offline PWA.
 - **Strict Non-Goals (Do Not Add):**
   - No login, authentication, user accounts, or management/admin dashboard.
-  - No backend database (all content is static, curated TypeScript data in `src/data/topics.ts`; only language preference is persisted client-side in `localStorage`).
+  - No backend database (all content is static, curated TypeScript data in `src/data/topics.ts`; only reading text size is persisted client-side in `localStorage`).
   - No AI chat/assistant panels or LLM API calls.
   - No decorative pill badges, no thick left border stripes (`border-l-4`), no pulsing status dots, and no developer placeholder text like `"coming soon"` or `"content will be added here"`.
   - **Content Integrity Rule:** Do **not** invent Islamic/Tabligh essays, Hadith quotes, or body copy on empty topic pages (`gasht-etiquette`, `muzakarah-topics`) unless the user explicitly provides or requests the exact text.
@@ -52,9 +52,8 @@
 
 ### Typography & Fonts
 
-- **Bengali (`lang="bn"`, default):** `"Kalpurush"` is loaded locally from `/public/fonts/Kalpurush-v0.258.woff2` via `@font-face` in `src/index.css` and preloaded in `index.html`, with `"Noto Sans Bengali"` and `"Plus Jakarta Sans"` as fallbacks.
-- **English (`lang="en"`):** Controlled by `html[lang="en"]` in `src/index.css` using `--font-latin` (`"Plus Jakarta Sans"`, `"Noto Sans Bengali"`, system sans).
-- **Number Localization:** `src/utils/formatters.ts` converts all displayed digits (card badges `০১`, `০২`... and numbered list items `১)`, `২)`...) to Bengali numerals when `lang === 'bn'`, and Latin digits (`01`, `02`, `1.`, `2.`) when `lang === 'en'`.
+- **Bengali (`lang="bn"`):** `"Kalpurush"` is loaded locally from `/public/fonts/Kalpurush-v0.258.woff2` via `@font-face` in `src/index.css` and preloaded in `index.html`, with `"Noto Sans Bengali"` as fallback.
+- **Number Formatting:** `src/utils/formatters.ts` formats all displayed digits (card badges `০১`, `০২`... and numbered list items `১)`, `২)`...) as Bengali numerals.
 
 ---
 
@@ -78,11 +77,11 @@
     ├── index.css               # @font-face Kalpurush, --reading-scale var, @theme font vars, base rules, reduced-motion
     ├── App.tsx                 # Root state, clean path routing, PWA install prompt capture, layout shell
     ├── types/
-    │   └── content.ts          # TypeScript types: Language, FontScale, TopicId, PageRoute, TopicData, TopicSection, etc.
+    │   └── content.ts          # TypeScript types: FontScale, TopicId, PageRoute, TopicData, TopicSection, VarsityContact, etc.
     ├── utils/
     │   └── formatters.ts       # toBengaliDigits, formatNumber, formatBadgeNumber
     ├── data/
-    │   ├── topics.ts           # TOPICS, VISIBLE_TOPICS (excludes hidden), TOPIC_MAP, and bilingual UI_COPY
+    │   ├── topics.ts           # TOPICS, VISIBLE_TOPICS (excludes hidden), TOPIC_MAP, and Bengali UI_COPY
     │   └── varsityContacts.ts  # VARSITY_DIRECTORY dataset & CONTACTS_UI_COPY (university coordinators)
     └── components/
         ├── Sidebar.tsx         # Desktop fixed sidebar (w-64) + Mobile drawer + optional Install App button
@@ -103,8 +102,7 @@
   - `/<topic-id>` → opens the matching topic page if `<topic-id>` exists in `TOPIC_MAP`; legacy `#/<topic-id>` hashes are also recognized as fallback, and unknown paths fall back to `'overview'`.
   - Listens to `popstate` so browser back/forward buttons work seamlessly (and updates URLs via `window.history.pushState`).
   - Automatically updates `<title>` (`তাবলীগ — tablig.pages.dev` on overview, `<Topic> | তাবলীগ` on topic pages).
-- **Language & Text Size Persistence:**
-  - Language defaults to `'bn'`, saved in `localStorage` under `'tablig_language'`, syncing `document.documentElement.lang` (`"bn"` / `"en"`).
+- **Text Size Persistence:**
   - Reading text size (`fontScale`: `'sm' | 'md' | 'lg' | 'xl'`) defaults to `'md'` (`1`), saved in `localStorage` under `'tablig_font_scale'`, syncing `--reading-scale` CSS custom property (`0.9` / `1` / `1.14` / `1.28`) on `document.documentElement`.
 
 ### Sidebar & Mobile Drawer (`src/components/Sidebar.tsx`)
@@ -115,9 +113,9 @@
   - Instead, `PageHeader.tsx` renders a compact `40x40px` bordered burger menu button (`bg-white`, `border-[#E5DFD3]`, `rounded-lg`) inline directly to the left of the page `<h1>` heading, **fixed at the top** (`fixed top-0 left-0 right-0 z-20 h-16 bg-[#FAF8F4]/95 backdrop-blur-sm`) with `pt-20` on `<main>` so the burger button and page title never move even 1px while scrolling. (Resets to `lg:static` on desktop.)
   - Tapping the burger button opens a slide-over drawer (`w-72 max-w-[84vw]`) with backdrop click, close button, `Escape` key handler, and body scroll lock.
 - **Sidebar Contents (Top to Bottom):**
-  1. **Compact Brand Header (`px-4 py-3.5`):** Title (`তাবলীগ` / `Tablig`) + clickable subtitle (`tablig.pages.dev`). Clicking returns to the Overview page.
+  1. **Compact Brand Header (`px-4 py-3.5`):** Title (`তাবলীগ`) + clickable subtitle (`tablig.pages.dev`). Clicking returns to the Overview page.
   2. **Text-Only Topic Navigation List:** Lists all `VISIBLE_TOPICS` (currently 5 visible; `varsity-contacts` has `hidden: true` until real phone numbers are added) **without icons**. Active item gets `bg-[#E8F3EE] font-semibold text-[#0F5C43]`. `"Overview"` is intentionally omitted from the sidebar list.
-  3. **Footer Controls:** Optional `"অ্যাপ ইনস্টল করুন"` / `"Install App"` button (only rendered when browser `beforeinstallprompt` is active), 4-step reading text size selector (`ছোট` / `স্বাভাবিক` / `বড়` / `অতি বড়` or `Small` / `Normal` / `Large` / `XL`) directly above the 2-button language switcher (`বাংলা` / `English`). *(Note: The sidebar attribution/verification box is currently hidden from `Sidebar.tsx`, while `UI_COPY.verification` remains preserved in `src/data/topics.ts`.)*
+  3. **Footer Controls:** Optional `"অ্যাপ ইনস্টল করুন"` button (only rendered when browser `beforeinstallprompt` is active) and 4-step reading text size selector (`ছোট` / `স্বাভাবিক` / `বড়` / `অতি বড়`). *(Note: The sidebar attribution/verification box and English language toggle have been removed.)*
 
 ---
 
@@ -125,14 +123,14 @@
 
 There are currently **6 topics** (in order):
 
-|  Order   | `TopicId`          | Bengali Title     | English Title      | `collapsibleCards` | Content Status                                                                                                                                                                                                               |
-| :------: | ------------------ | ----------------- | ------------------ | :----------------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 (`০১`) | `six-sifat`        | ৬ সিফাত           | Six Sifat          |       `true`       | **Populated:** Opening intro card + 6 collapsible cards (`কালেমা`, `নামায`, `ইলম ও যিকির`, `ইকরামুল মুসলিমীন`, `তাসহীহে নিয়ত`, `দাওয়াত ও তাবলীগ`) with exact user-provided Bengali text & English translations.              |
-| 2 (`০২`) | `gasht-etiquette`  | গাশতের আদব        | Gasht Etiquette    |      `false`       | **Awaiting Content:** 3 clean empty white cards (`০১`–`০৩`) with emerald number badges and clean whitespace (zero placeholder text).                                                                                         |
-| 3 (`০৩`) | `muzakarah-topics` | মুজাকারার বিষয়   | Muzakarah Topics   |      `false`       | **Populated (Titles Index):** All 71 numbered Muzakarah topics (`০১ আমীর মানা` through `৭১ ইসলামিক পরিভাষা`) displayed in a clean 2-column grid of compact numbered cards.                                                   |
-| 4 (`০৪`) | `fajr-bayan`       | ফজর বাদ বয়ান      | Post-Fajr Bayan    |      `false`       | **Populated:** Clean unnumbered card (`intro`) stating that presenting the Six Sifat verbatim is sufficient, plus an `actionLink` button (`৬ সিফাত পড়ুন` / `Read Six Sifat`) that navigates directly to `six-sifat`.         |
-| 5 (`০৫`) | `maghrib-bayan`    | মাগরিব বাদ বয়ান   | Post-Maghrib Bayan |      `false`       | **Populated:** Clean unnumbered card (`intro`) noting that Maghrib bayan may be longer or detail one/more Sifat while staying strictly within the 6 Sifat, and must always end by returning to Dawah & Tabligh with Tashkil. |
-| 6 (`০৬`) | `varsity-contacts` | ভার্সিটি যোগাযোগ | Varsity Contacts   |      `false`       | **Hidden (`hidden: true`) & Ready:** Searchable `VarsityDirectory` of 6 universities (`DU`, `BUET`, `JU`, `RU`, `CU`, `SUST`) with dummy numbers, copy buttons, and `tel:` call links; hidden from navigation until real numbers are supplied. |
+|  Order   | `TopicId`          | Bengali Title     | `collapsibleCards` | Content Status                                                                                                                                                                                                               |
+| :------: | ------------------ | ----------------- | :----------------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 (`০১`) | `six-sifat`        | ৬ সিফাত           |       `true`       | **Populated:** Opening intro card + 6 collapsible cards (`কালেমা`, `নামায`, `ইলম ও যিকির`, `ইকরামুল মুসলিমীন`, `তাসহীহে নিয়ত`, `দাওয়াত ও তাবলীগ`) in Bengali.                                                                 |
+| 2 (`০২`) | `gasht-etiquette`  | গাশতের আদব        |      `false`       | **Awaiting Content:** 3 clean empty white cards (`০১`–`০৩`) with emerald number badges and clean whitespace (zero placeholder text).                                                                                         |
+| 3 (`০৩`) | `muzakarah-topics` | মুজাকারার বিষয়   |      `false`       | **Populated (Titles Index):** All 71 numbered Muzakarah topics (`০১ আমীর মানা` through `৭১ ইসলামিক পরিভাষা`) displayed in a clean 2-column grid of compact numbered cards.                                                   |
+| 4 (`০৪`) | `fajr-bayan`       | ফজর বাদ বয়ান      |      `false`       | **Populated:** Clean unnumbered card (`intro`) stating that presenting the Six Sifat verbatim is sufficient, plus an `actionLink` button (`৬ সিফাত পড়ুন`) that navigates directly to `six-sifat`.                             |
+| 5 (`০৫`) | `maghrib-bayan`    | মাগরিব বাদ বয়ান   |      `false`       | **Populated:** Clean unnumbered card (`intro`) noting that Maghrib bayan may be longer or detail one/more Sifat while staying strictly within the 6 Sifat, and must always end by returning to Dawah & Tabligh with Tashkil. |
+| 6 (`০৬`) | `varsity-contacts` | ভার্সিটি যোগাযোগ |      `false`       | **Hidden (`hidden: true`) & Ready:** Searchable `VarsityDirectory` of 6 universities (`DU`, `BUET`, `JU`, `RU`, `CU`, `SUST`) with dummy numbers, copy buttons, and `tel:` call links; hidden from navigation until real numbers are supplied. |
 
 _(Note: `talim-etiquette` and `principles-mashwara` were previously removed per user request.)_
 
@@ -149,7 +147,7 @@ _(Note: `talim-etiquette` and `principles-mashwara` were previously removed per 
 
 - Renders:
   1. `PageHeader` with the topic's `<h1>` title.
-  2. **Expand / Collapse Toggle (when `collapsibleCards` is `true` and multiple cards exist):** Right-aligned `"সব খুলুন / সব বন্ধ করুন"` (`"Expand all / Collapse all"`) button. *(Font size controls remain solely in the sidebar footer.)*
+  2. **Expand / Collapse Toggle (when `collapsibleCards` is `true` and multiple cards exist):** Right-aligned `"সব খুলুন / সব বন্ধ করুন"` button. *(Font size controls remain solely in the sidebar footer.)*
   3. Optional `topic.intro` white card (used on `six-sifat`, `fajr-bayan`, and `maghrib-bayan`).
   4. List of `topic.sections` cards (typography scales smoothly via `var(--reading-scale)`):
      - **Heading-only index list (auto-detected when all sections have `heading` and no `groups`/`paragraphs`, e.g., `muzakarah-topics`):** Renders inside a single crisp white card (`rounded-xl border border-[#E5DFD3] bg-white`) as a compact, tightly spaced 1-column (mobile) / 2-column (`sm:`) hairline-divided index (`py-2.5 px-4`) with compact emerald number badges (`০১`–`৭১`).
@@ -158,7 +156,7 @@ _(Note: `talim-etiquette` and `principles-mashwara` were previously removed per 
      - **Body structure:** Supports `groups` (each group separated by hairline `divide-y divide-[#E5DFD3]`, with `parts` containing emerald `label`, optional `body` paragraph, and optional localized numbered `items` list) or simple `paragraphs`. Empty cards render a clean `min-h-[112px]` whitespace block.
   5. Optional `VarsityDirectory` component when `topic.id === 'varsity-contacts'` (renders search bar + university contact cards with copy & `tel:` call actions from `src/data/varsityContacts.ts`).
   6. Optional `topic.actionLink` emerald CTA button below the cards (used on `fajr-bayan` → `six-sifat`).
-  7. Bottom prev/next topic navigation bar (or back to `সকল বিষয়` / `All Topics` at the boundaries).
+  7. Bottom prev/next topic navigation bar (or back to `সকল বিষয়` at the boundaries).
 
 ---
 

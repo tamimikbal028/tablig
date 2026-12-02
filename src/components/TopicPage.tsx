@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown } from 'lucide-react';
 import { VISIBLE_TOPICS, UI_COPY } from '../data/topics';
-import type { Language, TopicData, TopicId } from '../types/content';
+import type { TopicData, TopicId } from '../types/content';
 import { formatBadgeNumber, formatNumber } from '../utils/formatters';
 import { PageHeader } from './PageHeader';
 import { VarsityDirectory } from './VarsityDirectory';
 
 interface TopicPageProps {
   topic: TopicData;
-  lang: Language;
   onSelectOverview: () => void;
   onSelectTopic: (topicId: TopicId) => void;
   onOpenMenu: () => void;
@@ -16,7 +15,6 @@ interface TopicPageProps {
 
 export function TopicPage({
   topic,
-  lang,
   onSelectOverview,
   onSelectTopic,
   onOpenMenu,
@@ -64,7 +62,7 @@ export function TopicPage({
     topic.sections.length > 0 &&
     topic.sections.every((section) => {
       const hasGroups = (section.groups?.length ?? 0) > 0;
-      const hasParagraphs = (section.paragraphs?.[lang]?.length ?? 0) > 0;
+      const hasParagraphs = (section.paragraphs?.length ?? 0) > 0;
       return Boolean(section.heading) && !hasGroups && !hasParagraphs;
     });
 
@@ -73,8 +71,7 @@ export function TopicPage({
   return (
     <article className="mx-auto w-full max-w-3xl">
       <PageHeader
-        title={topic.title[lang]}
-        lang={lang}
+        title={topic.title}
         onOpenMenu={onOpenMenu}
       />
 
@@ -86,8 +83,8 @@ export function TopicPage({
             className="inline-flex min-h-[36px] items-center rounded-lg px-2.5 py-1 text-[13.5px] font-medium text-[#0F5C43] transition-colors duration-150 hover:bg-[#EAF5F0]"
           >
             {allExpanded
-              ? UI_COPY.navigation.collapseAll[lang]
-              : UI_COPY.navigation.expandAll[lang]}
+              ? UI_COPY.navigation.collapseAll
+              : UI_COPY.navigation.expandAll}
           </button>
         </div>
       )}
@@ -96,7 +93,7 @@ export function TopicPage({
         <div className="mb-5 rounded-xl border border-[#E5DFD3] bg-white px-5 py-5 sm:mb-6 sm:px-6 sm:py-6">
           <div className="space-y-3.5 text-[calc(15.5px*var(--reading-scale))] leading-[1.9] text-[#1C2421] sm:text-[calc(16px*var(--reading-scale))]">
             {topic.intro.map((paragraph, idx) => (
-              <p key={idx}>{paragraph[lang]}</p>
+              <p key={idx}>{paragraph}</p>
             ))}
           </div>
         </div>
@@ -125,11 +122,11 @@ export function TopicPage({
                     }`}
                   >
                     <span className="inline-flex h-7 min-w-[30px] shrink-0 items-center justify-center rounded-md border border-[#9CC7B4] bg-[#E6F3EC] px-1.5 text-[12.5px] font-semibold tabular-nums text-[#0F5C43]">
-                      {formatBadgeNumber(section.number, lang)}
+                      {formatBadgeNumber(section.number)}
                     </span>
                     {section.heading && (
                       <h2 className="text-[calc(15px*var(--reading-scale))] font-medium leading-snug text-[#1C2421]">
-                        {section.heading[lang]}
+                        {section.heading}
                       </h2>
                     )}
                   </div>
@@ -143,7 +140,7 @@ export function TopicPage({
         ) : (
           <div className="space-y-4 sm:space-y-5">
             {topic.sections.map((section) => {
-              const paragraphs = section.paragraphs?.[lang] ?? [];
+              const paragraphs = section.paragraphs ?? [];
               const groups = section.groups ?? [];
               const hasContent = groups.length > 0 || paragraphs.length > 0;
               const isExpanded = !isCollapsible || Boolean(expandedIds[section.id]);
@@ -168,11 +165,11 @@ export function TopicPage({
                     >
                       <span className="flex min-w-0 items-center gap-3">
                         <span className="inline-flex h-8 min-w-[34px] shrink-0 items-center justify-center rounded-lg border border-[#9CC7B4] bg-[#E6F3EC] px-2 text-[13.5px] font-semibold tabular-nums text-[#0F5C43]">
-                          {formatBadgeNumber(section.number, lang)}
+                          {formatBadgeNumber(section.number)}
                         </span>
                         {section.heading && (
                           <h2 className="text-[calc(18px*var(--reading-scale))] font-semibold leading-snug text-[#1C2421] sm:text-[calc(19px*var(--reading-scale))]">
-                            {section.heading[lang]}
+                            {section.heading}
                           </h2>
                         )}
                       </span>
@@ -188,11 +185,11 @@ export function TopicPage({
                   ) : (
                     <div className="flex items-center gap-3 border-b border-[#D6E6DE] bg-[#F6FAF8] px-5 py-3.5">
                       <span className="inline-flex h-8 min-w-[34px] shrink-0 items-center justify-center rounded-lg border border-[#9CC7B4] bg-[#E6F3EC] px-2 text-[13.5px] font-semibold tabular-nums text-[#0F5C43]">
-                        {formatBadgeNumber(section.number, lang)}
+                        {formatBadgeNumber(section.number)}
                       </span>
                       {section.heading && (
                         <h2 className="text-[calc(18px*var(--reading-scale))] font-semibold leading-snug text-[#1C2421] sm:text-[calc(19px*var(--reading-scale))]">
-                          {section.heading[lang]}
+                          {section.heading}
                         </h2>
                       )}
                     </div>
@@ -219,12 +216,12 @@ export function TopicPage({
                               {group.parts.map((part, partIdx) => (
                                 <div key={partIdx}>
                                   <h3 className="mb-2 text-[calc(14.5px*var(--reading-scale))] font-semibold leading-snug text-[#0F5C43]">
-                                    {part.label[lang]}
+                                    {part.label}
                                   </h3>
 
                                   {part.body && (
                                     <p className="text-[calc(15.5px*var(--reading-scale))] leading-[1.88] text-[#1C2421] sm:text-[calc(16px*var(--reading-scale))]">
-                                      {part.body[lang]}
+                                      {part.body}
                                     </p>
                                   )}
 
@@ -236,10 +233,9 @@ export function TopicPage({
                                           className="flex items-start gap-2.5 text-[calc(15.5px*var(--reading-scale))] leading-[1.88] text-[#1C2421] sm:text-[calc(16px*var(--reading-scale))]"
                                         >
                                           <span className="min-w-[22px] shrink-0 font-semibold tabular-nums text-[#0F5C43]">
-                                            {formatNumber(itemIdx + 1, lang)}
-                                            {lang === 'bn' ? ')' : '.'}
+                                            {formatNumber(itemIdx + 1)})
                                           </span>
-                                          <span>{item[lang]}</span>
+                                          <span>{item}</span>
                                         </li>
                                       ))}
                                     </ol>
@@ -266,7 +262,7 @@ export function TopicPage({
           </div>
         ))}
 
-      {topic.id === 'varsity-contacts' && <VarsityDirectory lang={lang} />}
+      {topic.id === 'varsity-contacts' && <VarsityDirectory />}
 
       {topic.actionLink && (
         <div className="mt-6">
@@ -275,7 +271,7 @@ export function TopicPage({
             onClick={() => onSelectTopic(topic.actionLink!.targetTopicId)}
             className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-xl border border-[#9CC7B4] bg-[#EAF5F0] px-5 py-2.5 text-[15px] font-semibold text-[#0F5C43] transition-colors duration-150 hover:border-[#0F5C43] hover:bg-[#E1F1E9]"
           >
-            <span>{topic.actionLink.label[lang]}</span>
+            <span>{topic.actionLink.label}</span>
             <ArrowRight
               className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
               strokeWidth={2}
@@ -287,7 +283,7 @@ export function TopicPage({
 
       {/* Bottom Topic Navigation */}
       <nav
-        aria-label={UI_COPY.navigation.sidebarLabel[lang]}
+        aria-label={UI_COPY.navigation.sidebarLabel}
         className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-[#E5DFD3] pt-6"
       >
         {prevTopic ? (
@@ -301,7 +297,7 @@ export function TopicPage({
               strokeWidth={1.9}
               aria-hidden="true"
             />
-            <span className="whitespace-nowrap">{prevTopic.title[lang]}</span>
+            <span className="whitespace-nowrap">{prevTopic.title}</span>
           </button>
         ) : (
           <button
@@ -314,7 +310,7 @@ export function TopicPage({
               strokeWidth={1.9}
               aria-hidden="true"
             />
-            <span className="whitespace-nowrap">{UI_COPY.navigation.backToOverview[lang]}</span>
+            <span className="whitespace-nowrap">{UI_COPY.navigation.backToOverview}</span>
           </button>
         )}
 
@@ -324,7 +320,7 @@ export function TopicPage({
             onClick={() => onSelectTopic(nextTopic.id)}
             className="group ml-auto inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#E5DFD3] bg-white px-4 py-2 text-[14.5px] font-medium text-[#1C2421] transition-colors duration-150 hover:border-[#9CC7B4] hover:text-[#0F5C43]"
           >
-            <span className="whitespace-nowrap">{nextTopic.title[lang]}</span>
+            <span className="whitespace-nowrap">{nextTopic.title}</span>
             <ArrowRight
               className="h-4 w-4 shrink-0 text-[#5A6560] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#0F5C43]"
               strokeWidth={1.9}
@@ -337,7 +333,7 @@ export function TopicPage({
             onClick={onSelectOverview}
             className="group ml-auto inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#E5DFD3] bg-white px-4 py-2 text-[14.5px] font-medium text-[#1C2421] transition-colors duration-150 hover:border-[#9CC7B4] hover:text-[#0F5C43]"
           >
-            <span className="whitespace-nowrap">{UI_COPY.navigation.backToOverview[lang]}</span>
+            <span className="whitespace-nowrap">{UI_COPY.navigation.backToOverview}</span>
             <ArrowRight
               className="h-4 w-4 shrink-0 text-[#5A6560] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#0F5C43]"
               strokeWidth={1.9}

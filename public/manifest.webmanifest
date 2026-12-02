@@ -2,7 +2,7 @@
   "id": "/",
   "name": "তাবলীগ — tablig.pages.dev",
   "short_name": "তাবলীগ",
-  "description": "A calm, clean bilingual (Bengali & English) public Tabligh reading web app.",
+  "description": "তাবলীগের ৬ সিফাত, গাশতের আদব, মুজাকারার বিষয় এবং বয়ানের মূলকথা পড়ার সহজ বাংলা অ্যাপ।",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

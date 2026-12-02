@@ -3,9 +3,8 @@ import { OverviewPage } from './components/OverviewPage';
 import { Sidebar } from './components/Sidebar';
 import { TopicPage } from './components/TopicPage';
 import { TOPIC_MAP, UI_COPY } from './data/topics';
-import type { FontScale, Language, PageRoute, TopicId } from './types/content';
+import type { FontScale, PageRoute, TopicId } from './types/content';
 
-const LANGUAGE_STORAGE_KEY = 'tablig_language';
 const FONT_SCALE_STORAGE_KEY = 'tablig_font_scale';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -32,18 +31,6 @@ function parsePathRoute(): PageRoute {
   return 'overview';
 }
 
-function getInitialLanguage(): Language {
-  try {
-    const saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-    if (saved === 'en' || saved === 'bn') {
-      return saved;
-    }
-  } catch {
-    // Ignore storage access restrictions
-  }
-  return 'bn';
-}
-
 function getInitialFontScale(): FontScale {
   try {
     const saved = window.localStorage.getItem(FONT_SCALE_STORAGE_KEY);
@@ -57,29 +44,20 @@ function getInitialFontScale(): FontScale {
 }
 
 export default function App() {
-  const [lang, setLang] = useState<Language>(getInitialLanguage);
   const [fontScale, setFontScale] = useState<FontScale>(getInitialFontScale);
   const [activeRoute, setActiveRoute] = useState<PageRoute>(parsePathRoute);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
-  // Sync HTML lang attribute and document title
+  // Sync document title
   useEffect(() => {
-    document.documentElement.lang = lang;
-    try {
-      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
-    } catch {
-      // Ignore storage access restrictions
-    }
-
-    const brand = UI_COPY.brandTitle[lang];
     if (activeRoute === 'overview') {
-      document.title = `${brand} — ${UI_COPY.brandSubtitle}`;
+      document.title = `${UI_COPY.brandTitle} — ${UI_COPY.brandSubtitle}`;
     } else {
-      const topicTitle = TOPIC_MAP[activeRoute].title[lang];
-      document.title = `${topicTitle} | ${brand}`;
+      const topicTitle = TOPIC_MAP[activeRoute].title;
+      document.title = `${topicTitle} | ${UI_COPY.brandTitle}`;
     }
-  }, [lang, activeRoute]);
+  }, [activeRoute]);
 
   // Sync reading font scale CSS variable and persist preference
   useEffect(() => {
@@ -189,13 +167,11 @@ export default function App() {
     <div className="min-h-screen bg-[#FAF8F4] text-[#1C2421]">
       <Sidebar
         activeRoute={activeRoute}
-        lang={lang}
         fontScale={fontScale}
         mobileOpen={mobileMenuOpen}
         canInstall={Boolean(installPrompt)}
         onSelectOverview={handleSelectOverview}
         onSelectTopic={handleSelectTopic}
-        onChangeLanguage={setLang}
         onChangeFontScale={setFontScale}
         onInstallApp={handleInstallApp}
         onCloseMobile={handleCloseMenu}
@@ -205,14 +181,12 @@ export default function App() {
         <main className="min-h-screen px-4 pb-16 pt-20 sm:px-8 sm:pt-20 lg:px-12 lg:pt-12">
           {activeRoute === 'overview' ? (
             <OverviewPage
-              lang={lang}
               onSelectTopic={handleSelectTopic}
               onOpenMenu={handleOpenMenu}
             />
           ) : (
             <TopicPage
               topic={TOPIC_MAP[activeRoute]}
-              lang={lang}
               onSelectOverview={handleSelectOverview}
               onSelectTopic={handleSelectTopic}
               onOpenMenu={handleOpenMenu}

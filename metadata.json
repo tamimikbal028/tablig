@@ -1,6 +1,6 @@
 {
-  "name": "Tablig",
-  "description": "A calm, clean bilingual (Bengali & English) public Tabligh reading web app — tablig.pages.dev.",
+  "name": "তাবলীগ",
+  "description": "তাবলীগের ৬ সিফাত, গাশতের আদব, মুজাকারার বিষয় এবং বয়ানের মূলকথা পড়ার সহজ বাংলা ওয়েব অ্যাপ — tablig.pages.dev।",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

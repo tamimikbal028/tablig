@@ -1,21 +1,19 @@
 import { ArrowRight } from 'lucide-react';
 import { VISIBLE_TOPICS, UI_COPY } from '../data/topics';
-import type { Language, TopicId } from '../types/content';
+import type { TopicId } from '../types/content';
 import { formatBadgeNumber } from '../utils/formatters';
 import { PageHeader } from './PageHeader';
 
 interface OverviewPageProps {
-  lang: Language;
   onSelectTopic: (topicId: TopicId) => void;
   onOpenMenu: () => void;
 }
 
-export function OverviewPage({ lang, onSelectTopic, onOpenMenu }: OverviewPageProps) {
+export function OverviewPage({ onSelectTopic, onOpenMenu }: OverviewPageProps) {
   return (
     <div className="mx-auto w-full max-w-3xl">
       <PageHeader
-        title={UI_COPY.brandTitle[lang]}
-        lang={lang}
+        title={UI_COPY.brandTitle}
         onOpenMenu={onOpenMenu}
         maxWidthClass="max-w-3xl"
       />
@@ -30,10 +28,10 @@ export function OverviewPage({ lang, onSelectTopic, onOpenMenu }: OverviewPagePr
           >
             <span className="flex min-w-0 items-center gap-3">
               <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[#9CC7B4] bg-[#E6F3EC] text-[12.5px] font-semibold tabular-nums text-[#0F5C43]">
-                {formatBadgeNumber(topic.order, lang)}
+                {formatBadgeNumber(topic.order)}
               </span>
               <span className="text-[15.5px] font-semibold leading-snug text-[#1C2421] transition-colors duration-150 group-hover:text-[#0F5C43]">
-                {topic.title[lang]}
+                {topic.title}
               </span>
             </span>
 

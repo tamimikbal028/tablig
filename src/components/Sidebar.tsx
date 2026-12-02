@@ -1,16 +1,14 @@
 import { Download, X } from 'lucide-react';
 import { VISIBLE_TOPICS, UI_COPY } from '../data/topics';
-import type { FontScale, Language, PageRoute, TopicId } from '../types/content';
+import type { FontScale, PageRoute, TopicId } from '../types/content';
 
 interface SidebarProps {
   activeRoute: PageRoute;
-  lang: Language;
   fontScale: FontScale;
   mobileOpen: boolean;
   canInstall: boolean;
   onSelectOverview: () => void;
   onSelectTopic: (topicId: TopicId) => void;
-  onChangeLanguage: (lang: Language) => void;
   onChangeFontScale: (scale: FontScale) => void;
   onInstallApp: () => void;
   onCloseMobile: () => void;
@@ -20,13 +18,11 @@ const FONT_SCALE_KEYS: FontScale[] = ['sm', 'md', 'lg', 'xl'];
 
 export function Sidebar({
   activeRoute,
-  lang,
   fontScale,
   mobileOpen,
   canInstall,
   onSelectOverview,
   onSelectTopic,
-  onChangeLanguage,
   onChangeFontScale,
   onInstallApp,
   onCloseMobile,
@@ -51,7 +47,7 @@ export function Sidebar({
           className="group text-left focus-visible:rounded-md"
         >
           <span className="block text-[20px] font-bold leading-tight tracking-tight text-[#1C2421] group-hover:text-[#0F5C43] transition-colors duration-150">
-            {UI_COPY.brandTitle[lang]}
+            {UI_COPY.brandTitle}
           </span>
           <span className="mt-0.5 block text-[12px] font-medium leading-tight text-[#5A6560] group-hover:text-[#0F5C43] transition-colors duration-150">
             {UI_COPY.brandSubtitle}
@@ -62,7 +58,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onCloseMobile}
-            aria-label={UI_COPY.navigation.closeMenu[lang]}
+            aria-label={UI_COPY.navigation.closeMenu}
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] text-[#5A6560] hover:border-[#9CC7B4] hover:text-[#1C2421] transition-colors duration-150"
           >
             <X className="h-4 w-4" strokeWidth={2} />
@@ -72,7 +68,7 @@ export function Sidebar({
 
       {/* Scrollable Navigation */}
       <div className="flex-1 overflow-y-auto px-3 py-3.5">
-        <nav aria-label={UI_COPY.navigation.sidebarLabel[lang]}>
+        <nav aria-label={UI_COPY.navigation.sidebarLabel}>
           <ul className="space-y-1">
             {VISIBLE_TOPICS.map((topic) => {
               const isActive = activeRoute === topic.id;
@@ -88,7 +84,7 @@ export function Sidebar({
                         : 'font-normal text-[#1C2421] hover:bg-[#EAE4D8]/80 hover:text-[#0F5C43]'
                     }`}
                   >
-                    {topic.title[lang]}
+                    {topic.title}
                   </button>
                 </li>
               );
@@ -97,7 +93,7 @@ export function Sidebar({
         </nav>
       </div>
 
-      {/* Footer Controls: Optional Install Button + Font Size + Language Switcher */}
+      {/* Footer Controls: Optional Install Button + Font Size */}
       <div className="space-y-2.5 border-t border-[#E5DFD3] px-3 py-3">
         {canInstall && (
           <button
@@ -109,17 +105,17 @@ export function Sidebar({
             className="flex min-h-10 w-full items-center justify-center gap-2 rounded-lg border border-[#9CC7B4] bg-[#EAF5F0] px-3 py-2 text-[13px] font-semibold text-[#0F5C43] transition-colors duration-150 hover:border-[#0F5C43] hover:bg-[#E1F1E9]"
           >
             <Download className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-            <span>{lang === 'bn' ? 'অ্যাপ ইনস্টল করুন' : 'Install App'}</span>
+            <span>{UI_COPY.installApp}</span>
           </button>
         )}
 
         <div>
           <div className="mb-1 px-0.5 text-[11.5px] font-medium text-[#5A6560]">
-            {UI_COPY.fontSize.label[lang]}
+            {UI_COPY.fontSize.label}
           </div>
           <div
             role="group"
-            aria-label={UI_COPY.fontSize.label[lang]}
+            aria-label={UI_COPY.fontSize.label}
             className="grid grid-cols-4 gap-1 rounded-lg border border-[#E5DFD3] bg-[#EAE4D8]/75 p-1"
           >
             {FONT_SCALE_KEYS.map((scaleKey) => (
@@ -134,41 +130,10 @@ export function Sidebar({
                     : 'font-medium text-[#5A6560] hover:text-[#1C2421]'
                 }`}
               >
-                {UI_COPY.fontSize.options[scaleKey][lang]}
+                {UI_COPY.fontSize.options[scaleKey]}
               </button>
             ))}
           </div>
-        </div>
-
-        <div
-          role="group"
-          aria-label={UI_COPY.language.ariaLabel[lang]}
-          className="grid grid-cols-2 gap-1 rounded-lg border border-[#E5DFD3] bg-[#EAE4D8]/75 p-1"
-        >
-          <button
-            type="button"
-            onClick={() => onChangeLanguage('bn')}
-            aria-pressed={lang === 'bn'}
-            className={`min-h-[36px] whitespace-nowrap rounded-md px-3 py-1.5 text-[13.5px] transition-colors duration-150 ${
-              lang === 'bn'
-                ? 'bg-white font-semibold text-[#0F5C43] shadow-[0_1px_2px_rgba(28,36,33,0.06)]'
-                : 'font-medium text-[#5A6560] hover:text-[#1C2421]'
-            }`}
-          >
-            {UI_COPY.language.bnLabel}
-          </button>
-          <button
-            type="button"
-            onClick={() => onChangeLanguage('en')}
-            aria-pressed={lang === 'en'}
-            className={`min-h-[36px] whitespace-nowrap rounded-md px-3 py-1.5 text-[13.5px] transition-colors duration-150 ${
-              lang === 'en'
-                ? 'bg-white font-semibold text-[#0F5C43] shadow-[0_1px_2px_rgba(28,36,33,0.06)]'
-                : 'font-medium text-[#5A6560] hover:text-[#1C2421]'
-            }`}
-          >
-            {UI_COPY.language.enLabel}
-          </button>
         </div>
       </div>
     </div>
@@ -198,7 +163,7 @@ export function Sidebar({
         <aside
           role="dialog"
           aria-modal="true"
-          aria-label={UI_COPY.navigation.sidebarLabel[lang]}
+          aria-label={UI_COPY.navigation.sidebarLabel}
           className={`relative h-full w-72 max-w-[84vw] border-r border-[#E5DFD3] shadow-xl transition-transform duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             mobileOpen ? 'translate-x-0' : '-translate-x-full'
           }`}

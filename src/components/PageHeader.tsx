@@ -1,17 +1,14 @@
 import { Menu } from 'lucide-react';
 import { UI_COPY } from '../data/topics';
-import type { Language } from '../types/content';
 
 interface PageHeaderProps {
   title: string;
-  lang: Language;
   onOpenMenu: () => void;
   maxWidthClass?: string;
 }
 
 export function PageHeader({
   title,
-  lang,
   onOpenMenu,
   maxWidthClass = 'max-w-3xl',
 }: PageHeaderProps) {
@@ -21,7 +18,7 @@ export function PageHeader({
         <button
           type="button"
           onClick={onOpenMenu}
-          aria-label={UI_COPY.navigation.openMenu[lang]}
+          aria-label={UI_COPY.navigation.openMenu}
           className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E5DFD3] bg-white text-[#1C2421] transition-colors duration-150 hover:border-[#9CC7B4] hover:text-[#0F5C43] lg:hidden"
         >
           <Menu className="h-5 w-5" strokeWidth={1.85} aria-hidden="true" />

@@ -4,25 +4,19 @@ export const VARSITY_DIRECTORY: VarsityDirectoryGroup[] = [
   {
     id: 'du',
     shortCode: 'DU',
-    university: {
-      bn: 'ঢাকা বিশ্ববিদ্যালয় (DU)',
-      en: 'University of Dhaka (DU)',
-    },
-    location: {
-      bn: 'ঢাকা',
-      en: 'Dhaka',
-    },
+    university: 'ঢাকা বিশ্ববিদ্যালয় (DU)',
+    location: 'ঢাকা',
     contacts: [
       {
         id: 'du-1',
-        name: { bn: 'আব্দুল্লাহ আল মামুন', en: 'Abdullah Al Mamun' },
-        department: { bn: 'ইসলামিক স্টাডিজ', en: 'Islamic Studies' },
+        name: 'আব্দুল্লাহ আল মামুন',
+        department: 'ইসলামিক স্টাডিজ',
         phone: '01700-000101',
       },
       {
         id: 'du-2',
-        name: { bn: 'তাওহীদুল ইসলাম', en: 'Tawhidul Islam' },
-        department: { bn: 'ফলিত রসায়ন', en: 'Applied Chemistry' },
+        name: 'তাওহীদুল ইসলাম',
+        department: 'ফলিত রসায়ন',
         phone: '01700-000102',
       },
     ],
@@ -30,25 +24,19 @@ export const VARSITY_DIRECTORY: VarsityDirectoryGroup[] = [
   {
     id: 'buet',
     shortCode: 'BUET',
-    university: {
-      bn: 'বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয় (BUET)',
-      en: 'Bangladesh University of Engineering & Technology (BUET)',
-    },
-    location: {
-      bn: 'ঢাকা',
-      en: 'Dhaka',
-    },
+    university: 'বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয় (BUET)',
+    location: 'ঢাকা',
     contacts: [
       {
         id: 'buet-1',
-        name: { bn: 'মাহমুদুল হাসান', en: 'Mahmudul Hasan' },
-        department: { bn: 'তড়িৎকৌশল (EEE)', en: 'Electrical & Electronic Engineering' },
+        name: 'মাহমুদুল হাসান',
+        department: 'তড়িৎকৌশল (EEE)',
         phone: '01700-000201',
       },
       {
         id: 'buet-2',
-        name: { bn: 'সাফওয়ান আহমেদ', en: 'Safwan Ahmed' },
-        department: { bn: 'পুরকৌশল (CE)', en: 'Civil Engineering' },
+        name: 'সাফওয়ান আহমেদ',
+        department: 'পুরকৌশল (CE)',
         phone: '01700-000202',
       },
     ],
@@ -56,25 +44,19 @@ export const VARSITY_DIRECTORY: VarsityDirectoryGroup[] = [
   {
     id: 'ju',
     shortCode: 'JU',
-    university: {
-      bn: 'জাহাঙ্গীরনগর বিশ্ববিদ্যালয় (JU)',
-      en: 'Jahangirnagar University (JU)',
-    },
-    location: {
-      bn: 'সাভার, ঢাকা',
-      en: 'Savar, Dhaka',
-    },
+    university: 'জাহাঙ্গীরনগর বিশ্ববিদ্যালয় (JU)',
+    location: 'সাভার, ঢাকা',
     contacts: [
       {
         id: 'ju-1',
-        name: { bn: 'রাশেদুল করিম', en: 'Rashedul Karim' },
-        department: { bn: 'পদার্থবিজ্ঞান', en: 'Physics' },
+        name: 'রাশেদুল করিম',
+        department: 'পদার্থবিজ্ঞান',
         phone: '01800-000301',
       },
       {
         id: 'ju-2',
-        name: { bn: 'নাজমুস সাকিব', en: 'Nazmus Sakib' },
-        department: { bn: 'কম্পিউটার বিজ্ঞান', en: 'Computer Science' },
+        name: 'নাজমুস সাকিব',
+        department: 'কম্পিউটার বিজ্ঞান',
         phone: '01800-000302',
       },
     ],
@@ -82,25 +64,19 @@ export const VARSITY_DIRECTORY: VarsityDirectoryGroup[] = [
   {
     id: 'ru',
     shortCode: 'RU',
-    university: {
-      bn: 'রাজশাহী বিশ্ববিদ্যালয় (RU)',
-      en: 'University of Rajshahi (RU)',
-    },
-    location: {
-      bn: 'রাজশাহী',
-      en: 'Rajshahi',
-    },
+    university: 'রাজশাহী বিশ্ববিদ্যালয় (RU)',
+    location: 'রাজশাহী',
     contacts: [
       {
         id: 'ru-1',
-        name: { bn: 'সাইফুল্লাহ বিন তারেক', en: 'Saifullah Bin Tareq' },
-        department: { bn: 'অর্থনীতি', en: 'Economics' },
+        name: 'সাইফুল্লাহ বিন তারেক',
+        department: 'অর্থনীতি',
         phone: '01800-000401',
       },
       {
         id: 'ru-2',
-        name: { bn: 'ইব্রাহীম খলিল', en: 'Ibrahim Khalil' },
-        department: { bn: 'গণিত', en: 'Mathematics' },
+        name: 'ইব্রাহীম খলিল',
+        department: 'গণিত',
         phone: '01800-000402',
       },
     ],
@@ -108,25 +84,19 @@ export const VARSITY_DIRECTORY: VarsityDirectoryGroup[] = [
   {
     id: 'cu',
     shortCode: 'CU',
-    university: {
-      bn: 'চট্টগ্রাম বিশ্ববিদ্যালয় (CU)',
-      en: 'University of Chittagong (CU)',
-    },
-    location: {
-      bn: 'চট্টগ্রাম',
-      en: 'Chattogram',
-    },
+    university: 'চট্টগ্রাম বিশ্ববিদ্যালয় (CU)',
+    location: 'চট্টগ্রাম',
     contacts: [
       {
         id: 'cu-1',
-        name: { bn: 'হামিদুর রহমান', en: 'Hamidur Rahman' },
-        department: { bn: 'আরবি সাহিত্য', en: 'Arabic Literature' },
+        name: 'হামিদুর রহমান',
+        department: 'আরবি সাহিত্য',
         phone: '01900-000501',
       },
       {
         id: 'cu-2',
-        name: { bn: 'জোবায়ের হোসাইন', en: 'Zobayer Hossain' },
-        department: { bn: 'ব্যবস্থাপনা', en: 'Management' },
+        name: 'জোবায়ের হোসাইন',
+        department: 'ব্যবস্থাপনা',
         phone: '01900-000502',
       },
     ],
@@ -134,25 +104,19 @@ export const VARSITY_DIRECTORY: VarsityDirectoryGroup[] = [
   {
     id: 'sust',
     shortCode: 'SUST',
-    university: {
-      bn: 'শাহজালাল বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয় (SUST)',
-      en: 'Shahjalal University of Science & Technology (SUST)',
-    },
-    location: {
-      bn: 'সিলেট',
-      en: 'Sylhet',
-    },
+    university: 'শাহজালাল বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয় (SUST)',
+    location: 'সিলেট',
     contacts: [
       {
         id: 'sust-1',
-        name: { bn: 'আশরাফুল আলম', en: 'Ashraful Alam' },
-        department: { bn: 'যন্ত্রকৌশল (ME)', en: 'Mechanical Engineering' },
+        name: 'আশরাফুল আলম',
+        department: 'যন্ত্রকৌশল (ME)',
         phone: '01900-000601',
       },
       {
         id: 'sust-2',
-        name: { bn: 'মুহাইমিনুল ইসলাম', en: 'Muhaiminul Islam' },
-        department: { bn: 'সফটওয়্যার ইঞ্জিনিয়ারিং', en: 'Software Engineering' },
+        name: 'মুহাইমিনুল ইসলাম',
+        department: 'সফটওয়্যার ইঞ্জিনিয়ারিং',
         phone: '01900-000602',
       },
     ],
@@ -160,36 +124,12 @@ export const VARSITY_DIRECTORY: VarsityDirectoryGroup[] = [
 ];
 
 export const CONTACTS_UI_COPY = {
-  searchPlaceholder: {
-    bn: 'ভার্সিটি, এলাকা বা সাথীর নাম দিয়ে খুঁজুন...',
-    en: 'Search by university, city, or companion name...',
-  },
-  clearSearch: {
-    bn: 'মুছুন',
-    en: 'Clear',
-  },
-  callLabel: {
-    bn: 'কল',
-    en: 'Call',
-  },
-  copyLabel: {
-    bn: 'কপি',
-    en: 'Copy',
-  },
-  copiedLabel: {
-    bn: 'কপি হয়েছে',
-    en: 'Copied',
-  },
-  emptyTitle: {
-    bn: 'কোনো মিল পাওয়া যায়নি',
-    en: 'No matching campus found',
-  },
-  emptySubtitle: {
-    bn: 'অন্য ভার্সিটির নাম বা ইংরেজি সংক্ষিপ্ত নাম (যেমন DU, BUET, RU) দিয়ে খুঁজে দেখুন।',
-    en: 'Try searching with another university name, city, or short code (e.g. DU, BUET, RU).',
-  },
-  resetButton: {
-    bn: 'সব দেখুন',
-    en: 'Show all',
-  },
+  searchPlaceholder: 'ভার্সিটি, এলাকা বা সাথীর নাম দিয়ে খুঁজুন...',
+  clearSearch: 'মুছুন',
+  callLabel: 'কল',
+  copyLabel: 'কপি',
+  copiedLabel: 'কপি হয়েছে',
+  emptyTitle: 'কোনো মিল পাওয়া যায়নি',
+  emptySubtitle: 'অন্য ভার্সিটির নাম বা সংক্ষিপ্ত নাম (যেমন DU, BUET, RU) দিয়ে খুঁজে দেখুন।',
+  resetButton: 'সব দেখুন',
 } as const;

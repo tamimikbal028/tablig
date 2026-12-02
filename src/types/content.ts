@@ -1,5 +1,3 @@
-export type Language = 'bn' | 'en';
-
 export type FontScale = 'sm' | 'md' | 'lg' | 'xl';
 
 export type TopicId =
@@ -12,15 +10,10 @@ export type TopicId =
 
 export type PageRoute = 'overview' | TopicId;
 
-export interface BilingualText {
-  bn: string;
-  en: string;
-}
-
 export interface SectionPart {
-  label: BilingualText;
-  body?: BilingualText;
-  items?: BilingualText[];
+  label: string;
+  body?: string;
+  items?: string[];
 }
 
 export interface SectionGroup {
@@ -30,39 +23,36 @@ export interface SectionGroup {
 export interface TopicSection {
   id: string;
   number: number;
-  heading?: BilingualText;
+  heading?: string;
   groups?: SectionGroup[];
-  paragraphs?: {
-    bn: string[];
-    en: string[];
-  };
+  paragraphs?: string[];
 }
 
 export interface TopicData {
   id: TopicId;
   order: number;
   hidden?: boolean;
-  title: BilingualText;
-  intro?: BilingualText[];
+  title: string;
+  intro?: string[];
   collapsibleCards?: boolean;
   actionLink?: {
     targetTopicId: TopicId;
-    label: BilingualText;
+    label: string;
   };
   sections: TopicSection[];
 }
 
 export interface VarsityContact {
   id: string;
-  name: BilingualText;
-  department?: BilingualText;
+  name: string;
+  department?: string;
   phone: string;
 }
 
 export interface VarsityDirectoryGroup {
   id: string;
-  university: BilingualText;
+  university: string;
   shortCode: string;
-  location: BilingualText;
+  location: string;
   contacts: VarsityContact[];
 }
