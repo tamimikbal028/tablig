@@ -22,14 +22,14 @@
 ## ধাপ ২: ছবি আপলোডের জন্য Storage Policy যোগ করুন (UI দিয়ে — খুবই জরুরি)
 নতুন bucket তৈরি করার পর সাধারণ ভিজিটররা যেন ছবি আপলোড করতে পারে সেজন্য `feedback-images` বাকেটে একটি **INSERT** পলিসি দিতে হবে (নাহলে আপলোড করার সময় `row-level security policy` এরর আসবে):
 
-1. Supabase Dashboard-এ **Storage → Policies** (অথবা `feedback-images` বাকেটের পাশে `...` মেনু → **Policies**)-এ যান।
-2. `feedback-images` বাকেটের পাশে **New policy** বাটনে ক্লিক করুন।
+1. Supabase Dashboard-এ **Storage → Policies**-এ যান।
+2. সেখানে **`OBJECTS`** (অথবা `storage.objects`) অংশে থাকা `feedback-images` বাকেটের পাশে **New policy** বাটনে ক্লিক করুন *(উপরের `BUCKETS` অংশে নয়)*।
 3. **"For full customization"** অপশনটি সিলেক্ট করুন।
-4. নিচের মতো করে সেট করুন:
+4. নিচের ৪টি ঘর মিলিয়ে নিন:
    - **Policy name:** `Allow public feedback image uploads`
-   - **Allowed operation:** শুধুমাত্র **`INSERT`** চেকবক্সে টিক দিন (`SELECT`, `UPDATE`, `DELETE` আনচেক রাখুন)।
-   - **Target roles:** `anon` এবং `authenticated` সিলেক্ট করুন।
-   - **Policy definition (`WITH CHECK`):** `bucket_id = 'feedback-images'` (সাধারণত Supabase এটি আগে থেকেই বসিয়ে দেয়)।
+   - **Allowed operation:** শুধুমাত্র **`INSERT`**-এ টিক দিন (`SELECT`, `UPDATE`, `DELETE` আনচেক রাখুন)।
+   - **Target roles:** **`anon`** এবং **`authenticated`** সিলেক্ট করুন *(শুধু `authenticated` রাখলে সাধারণ ভিজিটররা আপলোড করতে পারবে না)*।
+   - **Policy definition (`WITH CHECK`):** `bucket_id = 'feedback-images'` লিখুন *(খেয়াল রাখুন: এটি **`WITH CHECK`** ঘরে থাকবে, `USING` ঘরে নয়)*।
 5. **Review** → **Save policy** বাটনে ক্লিক করুন।
 
 ---
