@@ -20,6 +20,7 @@ interface FeedbackModalProps {
 }
 
 const OTHER_TOPIC_VALUE = 'other';
+const ENABLE_IMAGE_UPLOAD = false;
 const MAX_IMAGES = 5;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -188,7 +189,7 @@ export function FeedbackModal({ open, activeRoute, onClose }: FeedbackModalProps
     try {
       const uploadedUrls: string[] = [];
 
-      if (images.length > 0) {
+      if (ENABLE_IMAGE_UPLOAD && images.length > 0) {
         setStatus('uploading');
         for (const item of images) {
           const objectPath = createUniqueFilePath(item.file);
@@ -433,69 +434,71 @@ export function FeedbackModal({ open, activeRoute, onClose }: FeedbackModalProps
                 </div>
               </div>
 
-              {/* Multiple Image Attachment */}
-              <div>
-                <div className="mb-1.5 flex items-center justify-between gap-2">
-                  <span className="text-[13.5px] font-semibold text-[#1C2421]">
-                    {UI_COPY.feedback.imagesLabel}
-                  </span>
-                  {images.length > 0 && (
-                    <span className="text-[12.5px] font-medium tabular-nums text-[#0F5C43]">
-                      {toBengaliDigits(images.length)}/{toBengaliDigits(MAX_IMAGES)}
+              {/* Multiple Image Attachment (hidden until Storage is enabled) */}
+              {ENABLE_IMAGE_UPLOAD && (
+                <div>
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <span className="text-[13.5px] font-semibold text-[#1C2421]">
+                      {UI_COPY.feedback.imagesLabel}
                     </span>
+                    {images.length > 0 && (
+                      <span className="text-[12.5px] font-medium tabular-nums text-[#0F5C43]">
+                        {toBengaliDigits(images.length)}/{toBengaliDigits(MAX_IMAGES)}
+                      </span>
+                    )}
+                  </div>
+
+                  <input
+                    ref={fileInputRef}
+                    id="feedback-images"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    disabled={isBusy || images.length >= MAX_IMAGES}
+                    onChange={handleImagePick}
+                    className="hidden"
+                  />
+
+                  <label
+                    htmlFor="feedback-images"
+                    className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[#9CC7B4] bg-white px-3 py-2.5 text-[14px] font-medium text-[#0F5C43] transition-colors duration-150 ${
+                      isBusy || images.length >= MAX_IMAGES
+                        ? 'cursor-not-allowed opacity-50'
+                        : 'cursor-pointer hover:border-[#0F5C43] hover:bg-[#EAF5F0]/60'
+                    }`}
+                  >
+                    <ImagePlus className="h-4 w-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
+                    <span>{UI_COPY.feedback.addImagesButton}</span>
+                  </label>
+                  <p className="mt-1 text-[12px] text-[#5A6560]">{UI_COPY.feedback.imagesHint}</p>
+
+                  {images.length > 0 && (
+                    <div className="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-5">
+                      {images.map((item) => (
+                        <div
+                          key={item.id}
+                          className="group relative aspect-square overflow-hidden rounded-lg border border-[#E5DFD3] bg-white"
+                        >
+                          <img
+                            src={item.previewUrl}
+                            alt={item.file.name}
+                            className="h-full w-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveImage(item.id)}
+                            disabled={isBusy}
+                            aria-label={UI_COPY.feedback.removeImageAria}
+                            className="absolute top-1 right-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#1C2421]/75 text-white transition-colors duration-150 hover:bg-[#1C2421]"
+                          >
+                            <X className="h-3.5 w-3.5" strokeWidth={2.2} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </div>
-
-                <input
-                  ref={fileInputRef}
-                  id="feedback-images"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  multiple
-                  disabled={isBusy || images.length >= MAX_IMAGES}
-                  onChange={handleImagePick}
-                  className="hidden"
-                />
-
-                <label
-                  htmlFor="feedback-images"
-                  className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-[#9CC7B4] bg-white px-3 py-2.5 text-[14px] font-medium text-[#0F5C43] transition-colors duration-150 ${
-                    isBusy || images.length >= MAX_IMAGES
-                      ? 'cursor-not-allowed opacity-50'
-                      : 'cursor-pointer hover:border-[#0F5C43] hover:bg-[#EAF5F0]/60'
-                  }`}
-                >
-                  <ImagePlus className="h-4 w-4 shrink-0" strokeWidth={1.9} aria-hidden="true" />
-                  <span>{UI_COPY.feedback.addImagesButton}</span>
-                </label>
-                <p className="mt-1 text-[12px] text-[#5A6560]">{UI_COPY.feedback.imagesHint}</p>
-
-                {images.length > 0 && (
-                  <div className="mt-2.5 grid grid-cols-3 gap-2 sm:grid-cols-5">
-                    {images.map((item) => (
-                      <div
-                        key={item.id}
-                        className="group relative aspect-square overflow-hidden rounded-lg border border-[#E5DFD3] bg-white"
-                      >
-                        <img
-                          src={item.previewUrl}
-                          alt={item.file.name}
-                          className="h-full w-full object-cover"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveImage(item.id)}
-                          disabled={isBusy}
-                          aria-label={UI_COPY.feedback.removeImageAria}
-                          className="absolute top-1 right-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#1C2421]/75 text-white transition-colors duration-150 hover:bg-[#1C2421]"
-                        >
-                          <X className="h-3.5 w-3.5" strokeWidth={2.2} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              )}
 
               {status === 'error' && errorText && (
                 <p

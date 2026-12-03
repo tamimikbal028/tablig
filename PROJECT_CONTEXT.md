@@ -94,7 +94,7 @@
         ├── PageHeader.tsx      # Inline mobile burger button (40x40px) + page <h1> title
         ├── OverviewPage.tsx    # Initial landing view: 2-column grid of VISIBLE_TOPICS
         ├── TopicPage.tsx       # Topic detail view: intro, note, sections, actionLink, prev/next nav
-        ├── FeedbackModal.tsx   # Supabase feedback modal (correction/suggestion, optional personal info, multi-image upload)
+        ├── FeedbackModal.tsx   # Supabase feedback modal (correction/suggestion, optional name & WhatsApp/Telegram contact; image upload hidden via ENABLE_IMAGE_UPLOAD = false)
         └── VarsityDirectory.tsx # Searchable university contact cards with copy & tel: call actions
 ```
 
