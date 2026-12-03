@@ -22,6 +22,10 @@ comment on table public.feedback_submissions is 'User corrections and suggestion
 -- Row Level Security (RLS) চালু করা হচ্ছে যাতে সাধারণ ইউজাররা অন্যের তথ্য বা মেসেজ পড়তে না পারে
 alter table public.feedback_submissions enable row level security;
 
+-- SQL Editor দিয়ে টেবিল তৈরি করলে anon ও authenticated রোলকে INSERT পারমিশন দিতে হয়
+grant usage on schema public to anon, authenticated;
+grant insert on table public.feedback_submissions to anon, authenticated;
+
 -- পুনরায় রান করলে যেন ডুপ্লিকেট পলিসি এরর না দেয়
 drop policy if exists "Allow public feedback inserts" on public.feedback_submissions;
 

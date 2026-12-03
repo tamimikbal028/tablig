@@ -201,7 +201,11 @@ export function FeedbackModal({ open, activeRoute, onClose }: FeedbackModalProps
 
           if (uploadError || !uploadData) {
             setStatus('error');
-            setErrorText(UI_COPY.feedback.uploadError);
+            setErrorText(
+              uploadError?.message
+                ? `${UI_COPY.feedback.uploadError} (${uploadError.message})`
+                : UI_COPY.feedback.uploadError
+            );
             return;
           }
 
@@ -226,7 +230,11 @@ export function FeedbackModal({ open, activeRoute, onClose }: FeedbackModalProps
 
       if (insertError) {
         setStatus('error');
-        setErrorText(UI_COPY.feedback.genericError);
+        setErrorText(
+          insertError.message
+            ? `${UI_COPY.feedback.genericError} (${insertError.message})`
+            : UI_COPY.feedback.genericError
+        );
         return;
       }
 
