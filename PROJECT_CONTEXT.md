@@ -11,7 +11,7 @@
 - **Purpose:** A calm, clean, mobile-first **Bengali-only** public Tabligh reading website & installable offline PWA.
 - **Strict Non-Goals (Do Not Add):**
   - No login, authentication, user accounts, or management/admin dashboard.
-  - No backend database (all content is static, curated TypeScript data in `src/data/topics.ts`; only reading text size is persisted client-side in `localStorage`).
+  - All reading content is static, curated TypeScript data in `src/data/topics.ts` (`localStorage` stores reading text size; Supabase is used solely as a write-only dropbox for public feedback/correction submissions & optional screenshots).
   - No AI chat/assistant panels or LLM API calls.
   - No decorative pill badges, no thick left border stripes (`border-l-4`), no pulsing status dots, and no developer placeholder text like `"coming soon"` or `"content will be added here"`.
   - **Content Integrity Rule:** Do **not** invent Islamic/Tabligh essays, Hadith quotes, or body copy on empty topic pages (`gasht-etiquette`, `muzakarah-topics`) unless the user explicitly provides or requests the exact text.
@@ -22,12 +22,12 @@
 
 - **Framework:** React 19 (`react`, `react-dom`) + TypeScript (`~7.0.2`) + Vite 8 (`vite`)
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`, imported via `@import "tailwindcss";` in `src/index.css`)
-- **Icons:** `lucide-react` (`Menu`, `X`, `ArrowRight`, `ArrowLeft`, `ChevronDown`, `Download`, `Search`, `Phone`, `Copy`, `Check`, `MapPin`)
+- **Icons:** `lucide-react` (`Menu`, `X`, `ArrowRight`, `ArrowLeft`, `ChevronDown`, `Download`, `MessageSquare`, `ImagePlus`, `Send`, `CheckCircle2`, `Search`, `Phone`, `Copy`, `Check`, `MapPin`)
 - **Dev & Build Commands:**
-  - `npm run dev` — Vite dev server on port `3000`
+  - `npm run dev` — Vite dev server on port `5173`
   - `npm run build` — Production build (`vite build`)
   - `npm run lint` — TypeScript check (`tsc --noEmit`)
-- **Database:** None required. Pure static SPA.
+- **Backend / Feedback Storage:** Supabase (`@supabase/supabase-js`) used solely for `feedback_submissions` table inserts and `feedback-images` storage bucket uploads (configured via `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` / `VITE_SUPABASE_ANON_KEY`).
 
 ---
 
@@ -66,6 +66,9 @@
 ├── package.json                # Dependencies & scripts (dev/build/lint)
 ├── vite.config.ts              # Vite + React + Tailwind v4 + build-time SW precache injection
 ├── PROJECT_CONTEXT.md          # Single source of truth for app architecture & behavior (this file)
+├── supabase/
+│   ├── feedback_table.sql      # SQL schema & RLS insert-only policy for feedback_submissions
+│   └── storage_bucket_guide.md # Manual bucket creation & Storage RLS guide for feedback-images
 ├── public/
 │   ├── manifest.webmanifest    # PWA manifest (standalone, theme #0F5C43, bg #FAF8F4)
 │   ├── sw.js                   # Offline-first Service Worker (precached shell/assets + SPA navigation fallback)
@@ -74,8 +77,11 @@
 │       └── Kalpurush-v0.258.woff2   # Locally hosted Kalpurush Bengali webfont (111KB)
 └── src/
     ├── main.tsx                # React root mount + production Service Worker registration
+    ├── vite-env.d.ts           # Vite client & Supabase env type declarations
     ├── index.css               # @font-face Kalpurush, --reading-scale var, @theme font vars, base rules, reduced-motion
-    ├── App.tsx                 # Root state, clean path routing, PWA install prompt capture, layout shell
+    ├── App.tsx                 # Root state, clean path routing, PWA install prompt & FeedbackModal state, layout shell
+    ├── lib/
+    │   └── supabase.ts         # Supabase client initialization & bucket configuration
     ├── types/
     │   └── content.ts          # TypeScript types: FontScale, TopicId, PageRoute, TopicData, TopicSection, VarsityContact, etc.
     ├── utils/
@@ -84,10 +90,11 @@
     │   ├── topics.ts           # TOPICS, VISIBLE_TOPICS (excludes hidden), TOPIC_MAP, and Bengali UI_COPY
     │   └── varsityContacts.ts  # VARSITY_DIRECTORY dataset & CONTACTS_UI_COPY (university coordinators)
     └── components/
-        ├── Sidebar.tsx         # Desktop fixed sidebar (w-64) + Mobile drawer + optional Install App button
+        ├── Sidebar.tsx         # Desktop fixed sidebar (w-64) + Mobile drawer + Install & Feedback prompt/button
         ├── PageHeader.tsx      # Inline mobile burger button (40x40px) + page <h1> title
         ├── OverviewPage.tsx    # Initial landing view: 2-column grid of VISIBLE_TOPICS
         ├── TopicPage.tsx       # Topic detail view: intro, note, sections, actionLink, prev/next nav
+        ├── FeedbackModal.tsx   # Supabase feedback modal (correction/suggestion, optional personal info, multi-image upload)
         └── VarsityDirectory.tsx # Searchable university contact cards with copy & tel: call actions
 ```
 
@@ -115,7 +122,7 @@
 - **Sidebar Contents (Top to Bottom):**
   1. **Compact Brand Header (`px-4 py-3.5`):** Title (`তাবলীগ`) + clickable subtitle (`tablig.pages.dev`). Clicking returns to the Overview page.
   2. **Text-Only Topic Navigation List:** Lists all `VISIBLE_TOPICS` (currently 5 visible; `varsity-contacts` has `hidden: true` until real phone numbers are added) **without icons**. Active item gets `bg-[#E8F3EE] font-semibold text-[#0F5C43]`. `"Overview"` is intentionally omitted from the sidebar list.
-  3. **Footer Controls:** Optional `"অ্যাপ ইনস্টল করুন"` button (only rendered when browser `beforeinstallprompt` is active) and 4-step reading text size selector (`ছোট` / `স্বাভাবিক` / `বড়` / `অতি বড়`). *(Note: The sidebar attribution/verification box and English language toggle have been removed.)*
+  3. **Footer Controls:** Optional `"অ্যাপ ইনস্টল করুন"` button (only rendered when browser `beforeinstallprompt` is active), 4-step reading text size selector (`ছোট` / `স্বাভাবিক` / `বড়` / `অতি বড়`), and a subtle feedback prompt card (`"কোনো ভুল সংশোধন বা পরামর্শ থাকলে জানান"` + `"মতামত / সংশোধন পাঠান"` button opening `FeedbackModal`). *(Note: The sidebar attribution/verification box and English language toggle have been removed.)*
 
 ---
 
@@ -169,5 +176,9 @@ _(Note: `talim-etiquette` and `principles-mashwara` were previously removed per 
    - Update `TOPICS` in `src/data/topics.ts` (`order` controls displayed badge numbers `০১`–`০৬`).
 3. **Updating University Coordinator Numbers:**
    - Edit `VARSITY_DIRECTORY` in `src/data/varsityContacts.ts`.
-4. **Syncing Documentation:**
+4. **Supabase Feedback & Image Uploads Setup:**
+   - Run `supabase/feedback_table.sql` in Supabase SQL Editor.
+   - Follow `supabase/storage_bucket_guide.md` to create the `feedback-images` bucket and `INSERT` policy.
+   - Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (or `VITE_SUPABASE_ANON_KEY`) in `.env.local` (and Cloudflare Pages Environment Variables for production).
+5. **Syncing Documentation:**
    - Update this `PROJECT_CONTEXT.md` file whenever any structural, topic, styling, or behavioral change is made.

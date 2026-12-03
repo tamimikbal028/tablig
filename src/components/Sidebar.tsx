@@ -1,4 +1,4 @@
-import { Download, X } from 'lucide-react';
+import { Download, MessageSquare, X } from 'lucide-react';
 import { VISIBLE_TOPICS, UI_COPY } from '../data/topics';
 import type { FontScale, PageRoute, TopicId } from '../types/content';
 
@@ -11,6 +11,7 @@ interface SidebarProps {
   onSelectTopic: (topicId: TopicId) => void;
   onChangeFontScale: (scale: FontScale) => void;
   onInstallApp: () => void;
+  onOpenFeedback: () => void;
   onCloseMobile: () => void;
 }
 
@@ -25,6 +26,7 @@ export function Sidebar({
   onSelectTopic,
   onChangeFontScale,
   onInstallApp,
+  onOpenFeedback,
   onCloseMobile,
 }: SidebarProps) {
   const handleOverviewClick = () => {
@@ -134,6 +136,23 @@ export function Sidebar({
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] p-2.5">
+          <p className="text-[12px] leading-snug text-[#5A6560]">
+            {UI_COPY.feedback.sidebarPrompt}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              onCloseMobile();
+              onOpenFeedback();
+            }}
+            className="mt-2 flex min-h-9 w-full items-center justify-center gap-1.5 rounded-md border border-[#9CC7B4] bg-[#EAF5F0] px-2.5 py-1.5 text-[12.5px] font-semibold text-[#0F5C43] transition-colors duration-150 hover:border-[#0F5C43] hover:bg-[#E1F1E9]"
+          >
+           
+            <span>{UI_COPY.feedback.buttonLabel}</span>
+          </button>
         </div>
       </div>
     </div>

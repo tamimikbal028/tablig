@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { FeedbackModal } from './components/FeedbackModal';
 import { OverviewPage } from './components/OverviewPage';
 import { Sidebar } from './components/Sidebar';
 import { TopicPage } from './components/TopicPage';
@@ -47,6 +48,7 @@ export default function App() {
   const [fontScale, setFontScale] = useState<FontScale>(getInitialFontScale);
   const [activeRoute, setActiveRoute] = useState<PageRoute>(parsePathRoute);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   // Sync document title
@@ -163,6 +165,14 @@ export default function App() {
     setMobileMenuOpen(false);
   }, []);
 
+  const handleOpenFeedback = useCallback(() => {
+    setFeedbackOpen(true);
+  }, []);
+
+  const handleCloseFeedback = useCallback(() => {
+    setFeedbackOpen(false);
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#FAF8F4] text-[#1C2421]">
       <Sidebar
@@ -174,6 +184,7 @@ export default function App() {
         onSelectTopic={handleSelectTopic}
         onChangeFontScale={setFontScale}
         onInstallApp={handleInstallApp}
+        onOpenFeedback={handleOpenFeedback}
         onCloseMobile={handleCloseMenu}
       />
 
@@ -194,6 +205,12 @@ export default function App() {
           )}
         </main>
       </div>
+
+      <FeedbackModal
+        open={feedbackOpen}
+        activeRoute={activeRoute}
+        onClose={handleCloseFeedback}
+      />
     </div>
   );
 }
