@@ -6,6 +6,7 @@ export type TopicId =
   | 'muzakarah-topics'
   | 'fajr-bayan'
   | 'maghrib-bayan'
+  | 'nasihat'
   | 'varsity-contacts';
 
 export type PageRoute = 'overview' | 'admin' | TopicId;

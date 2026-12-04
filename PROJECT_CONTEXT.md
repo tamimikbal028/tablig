@@ -125,14 +125,14 @@
   - Tapping the burger button opens a slide-over drawer (`w-72 max-w-[84vw]`) with backdrop click, close button, `Escape` key handler, and body scroll lock.
 - **Sidebar Contents (Top to Bottom):**
   1. **Compact Brand Header (`px-4 py-3.5`):** Title (`তাবলীগ`) + clickable subtitle (`tablig.pages.dev`). Clicking once returns to the Overview page; tapping 5 times rapidly opens the hidden `/admin` feedback inbox.
-  2. **Text-Only Topic Navigation List:** Lists all `VISIBLE_TOPICS` (currently 5 visible; `varsity-contacts` has `hidden: true` until real phone numbers are added) **without icons**. Active item gets `bg-[#E8F3EE] font-semibold text-[#0F5C43]`. `"Overview"` is intentionally omitted from the sidebar list.
+  2. **Text-Only Topic Navigation List:** Lists all `VISIBLE_TOPICS` (currently 6 visible; `varsity-contacts` has `hidden: true` until real phone numbers are added) **without icons**. Active item gets `bg-[#E8F3EE] font-semibold text-[#0F5C43]`. `"Overview"` is intentionally omitted from the sidebar list.
   3. **Footer Controls:** Optional `"অ্যাপ ইনস্টল করুন"` button (only rendered when browser `beforeinstallprompt` is active), 4-step reading text size selector (`ছোট` / `স্বাভাবিক` / `বড়` / `অতি বড়`), and a subtle feedback prompt card (`"কোনো ভুল সংশোধন বা পরামর্শ থাকলে জানান"` + `"মতামত / সংশোধন পাঠান"` button opening `FeedbackModal`). *(Note: The sidebar attribution/verification box and English language toggle have been removed.)*
 
 ---
 
 ## 6. Current Topics & Content State (`src/data/topics.ts`)
 
-There are currently **6 topics** (in order):
+There are currently **7 topics** (in order; 6 visible + 1 hidden):
 
 |  Order   | `TopicId`          | Bengali Title     | `collapsibleCards` | Content Status                                                                                                                                                                                                               |
 | :------: | ------------------ | ----------------- | :----------------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -141,7 +141,8 @@ There are currently **6 topics** (in order):
 | 3 (`০৩`) | `muzakarah-topics` | মুজাকারার বিষয়   |      `false`       | **Populated (Titles Index):** All 71 numbered Muzakarah topics (`০১ আমীর মানা` through `৭১ ইসলামিক পরিভাষা`) displayed in a clean 2-column grid of compact numbered cards.                                                   |
 | 4 (`০৪`) | `fajr-bayan`       | ফজর বাদ বয়ান      |      `false`       | **Populated:** Clean unnumbered card (`intro`) stating that presenting the Six Sifat verbatim is sufficient, plus an `actionLink` button (`৬ সিফাত পড়ুন`) that navigates directly to `six-sifat`.                             |
 | 5 (`০৫`) | `maghrib-bayan`    | মাগরিব বাদ বয়ান   |       `true`       | **Populated:** Intro card noting that Maghrib bayan stays within the 6 Sifat and ends with Tashkil, a separate soft-emerald `note` card stating speaker names/identities are omitted to preserve ikhlas, followed by collapsible sample bayans (currently `০১ নমুনা বয়ান` with inline flow headings for সূচনা ও শুকরিয়া + ৬ সিফাত; internal `speaker` metadata kept hidden from UI). |
-| 6 (`০৬`) | `varsity-contacts` | ভার্সিটি যোগাযোগ |      `false`       | **Hidden (`hidden: true`) & Ready:** Searchable `VarsityDirectory` of 6 universities (`DU`, `BUET`, `JU`, `RU`, `CU`, `SUST`) with dummy numbers, copy buttons, and `tel:` call links; hidden from navigation until real numbers are supplied. |
+| 6 (`০৬`) | `nasihat`          | নসিহত ও আলোচনা    |       `true`       | **Populated:** Intro card + collapsible talks from scholars/Imams (currently `০১ ইমাম সাহেবের আলোচনা — আনন্দ মোহন কলেজ, ময়মনসিংহ`, verbatim transcript).                                                               |
+| 7 (`০৭`) | `varsity-contacts` | ভার্সিটি যোগাযোগ |      `false`       | **Hidden (`hidden: true`) & Ready:** Searchable `VarsityDirectory` of 6 universities (`DU`, `BUET`, `JU`, `RU`, `CU`, `SUST`) with dummy numbers, copy buttons, and `tel:` call links; hidden from navigation until real numbers are supplied. |
 
 _(Note: `talim-etiquette` and `principles-mashwara` were previously removed per user request.)_
 
@@ -152,14 +153,14 @@ _(Note: `talim-etiquette` and `principles-mashwara` were previously removed per 
 ### `OverviewPage.tsx`
 
 - Renders inline `PageHeader` (`তাবলীগ` / `Tablig`) + compact responsive 2-column grid (`max-w-3xl`, `grid-cols-1 sm:grid-cols-2 gap-2.5`) of all `VISIBLE_TOPICS` in `TOPICS`.
-- Each compact card (`min-h-[54px] px-4 py-2.5`) displays an emerald numbered badge (`০১`–`০৫`), topic title, and a subtle `ArrowRight` icon.
+- Each compact card (`min-h-[54px] px-4 py-2.5`) displays an emerald numbered badge (`০১`–`০৬`), topic title, and a subtle `ArrowRight` icon.
 
 ### `TopicPage.tsx`
 
 - Renders:
   1. `PageHeader` with the topic's `<h1>` title.
   2. **Expand / Collapse Toggle (when `collapsibleCards` is `true` and multiple cards exist):** Right-aligned `"সব খুলুন / সব বন্ধ করুন"` button. *(Font size controls remain solely in the sidebar footer.)*
-  3. Optional `topic.intro` white card (used on `six-sifat`, `gasht-etiquette`, `fajr-bayan`, and `maghrib-bayan`) and optional soft-emerald `topic.note` callout card (`bg-[#EAF5F0] border-[#9CC7B4]`, used on `maghrib-bayan`).
+  3. Optional `topic.intro` white card (used on `six-sifat`, `gasht-etiquette`, `fajr-bayan`, `maghrib-bayan`, and `nasihat`) and optional soft-emerald `topic.note` callout card (`bg-[#EAF5F0] border-[#9CC7B4]`, used on `maghrib-bayan`).
   4. List of `topic.sections` cards (typography scales smoothly via `var(--reading-scale)`):
      - **Heading-only index list (auto-detected when all sections have `heading` and no `groups`/`paragraphs`, e.g., `muzakarah-topics`):** Renders inside a single crisp white card (`rounded-xl border border-[#E5DFD3] bg-white`) as a compact, tightly spaced 1-column (mobile) / 2-column (`sm:`) hairline-divided index (`py-2.5 px-4`) with compact emerald number badges (`০১`–`৭১`).
      - **Collapsible (`collapsibleCards: true`):** Cards start collapsed by default (resetting when switching topics). Clicking a card header toggles its body via `aria-expanded`, rotating the right-side `ChevronDown` arrow (`180deg`). Collapsed headers are white (`hover:bg-[#F6FAF8]`); expanded headers get `bg-[#F6FAF8] border-b border-[#D6E6DE]`.
@@ -177,7 +178,7 @@ _(Note: `talim-etiquette` and `principles-mashwara` were previously removed per 
    - Edit their entries in `src/data/topics.ts` by supplying `heading`, `groups`, or `paragraphs` inside `sections` (and optional `intro` or `collapsibleCards: true`).
 2. **Adding or Reordering Topics:**
    - Update `TopicId` in `src/types/content.ts`.
-   - Update `TOPICS` in `src/data/topics.ts` (`order` controls displayed badge numbers `০১`–`০৬`).
+   - Update `TOPICS` in `src/data/topics.ts` (`order` controls displayed badge numbers `০১`–`০৭`).
 3. **Updating University Coordinator Numbers:**
    - Edit `VARSITY_DIRECTORY` in `src/data/varsityContacts.ts`.
 4. **Supabase Feedback & Image Uploads Setup:**
