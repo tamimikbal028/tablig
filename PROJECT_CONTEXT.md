@@ -1,6 +1,8 @@
 # Tablig (`তাবলীগ` — `tablig.pages.dev`) — Full Application Context & Architecture
 
 > **Maintenance Rule:** Whenever any feature, topic, layout, style, font, route, or component is added, modified, or removed in this codebase, **update this file (`PROJECT_CONTEXT.md`) in the same turn** so a fresh chat or contributor can read this single document and understand the exact current state of the application.
+>
+> **SQL Change Rule:** Whenever new SQL code is added or an existing SQL file (e.g., `supabase/feedback_table.sql`) is updated, **always provide ONLY the newly added/changed SQL snippet directly in the chat reply** and tell the user exactly which part to run in Supabase SQL Editor (so they do not have to re-run the entire SQL file from scratch).
 
 ---
 
@@ -10,8 +12,8 @@
 - **Subtitle / Brand Domain:** `tablig.pages.dev`
 - **Purpose:** A calm, clean, mobile-first **Bengali-only** public Tabligh reading website & installable offline PWA.
 - **Strict Non-Goals (Do Not Add):**
-  - No login, authentication, user accounts, or management/admin dashboard.
-  - All reading content is static, curated TypeScript data in `src/data/topics.ts` (`localStorage` stores reading text size; Supabase is used solely as a write-only dropbox for public feedback/correction submissions & optional screenshots).
+  - No public login, sign-up, or user accounts for regular readers (only a hidden `/admin` route uses Supabase Auth so the maintainer can privately review/manage feedback submissions).
+  - All reading content is static, curated TypeScript data in `src/data/topics.ts` (`localStorage` stores reading text size; Supabase stores public feedback/correction submissions).
   - No AI chat/assistant panels or LLM API calls.
   - No decorative pill badges, no thick left border stripes (`border-l-4`), no pulsing status dots, and no developer placeholder text like `"coming soon"` or `"content will be added here"`.
   - **Content Integrity Rule:** Do **not** invent Islamic/Tabligh essays, Hadith quotes, or body copy on empty topic pages (`gasht-etiquette`, `muzakarah-topics`) unless the user explicitly provides or requests the exact text.
@@ -22,7 +24,7 @@
 
 - **Framework:** React 19 (`react`, `react-dom`) + TypeScript (`~7.0.2`) + Vite 8 (`vite`)
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`, imported via `@import "tailwindcss";` in `src/index.css`)
-- **Icons:** `lucide-react` (`Menu`, `X`, `ArrowRight`, `ArrowLeft`, `ChevronDown`, `Download`, `MessageSquare`, `ImagePlus`, `Send`, `CheckCircle2`, `Search`, `Phone`, `Copy`, `Check`, `MapPin`)
+- **Icons:** `lucide-react` (`Menu`, `X`, `ArrowRight`, `ArrowLeft`, `ChevronDown`, `Download`, `MessageSquare`, `ImagePlus`, `Send`, `CheckCircle2`, `Lock`, `LogOut`, `RefreshCw`, `Clock`, `Trash2`, `Search`, `Phone`, `Copy`, `Check`, `MapPin`)
 - **Dev & Build Commands:**
   - `npm run dev` — Vite dev server on port `5173`
   - `npm run build` — Production build (`vite build`)
@@ -95,6 +97,7 @@
         ├── OverviewPage.tsx    # Initial landing view: 2-column grid of VISIBLE_TOPICS
         ├── TopicPage.tsx       # Topic detail view: intro, note, sections, actionLink, prev/next nav
         ├── FeedbackModal.tsx   # Supabase feedback modal (correction/suggestion, optional name & WhatsApp/Telegram contact; image upload hidden via ENABLE_IMAGE_UPLOAD = false)
+        ├── AdminFeedbackPage.tsx # Hidden /admin feedback inbox protected by Supabase Auth
         └── VarsityDirectory.tsx # Searchable university contact cards with copy & tel: call actions
 ```
 
@@ -106,6 +109,7 @@
 
 - **Clean Path Routing (History API, no routing library):**
   - `/` → `'overview'` (default initial landing page)
+  - `/admin` → `'admin'` (unlisted maintainer feedback inbox protected by Supabase Auth)
   - `/<topic-id>` → opens the matching topic page if `<topic-id>` exists in `TOPIC_MAP`; legacy `#/<topic-id>` hashes are also recognized as fallback, and unknown paths fall back to `'overview'`.
   - Listens to `popstate` so browser back/forward buttons work seamlessly (and updates URLs via `window.history.pushState`).
   - Automatically updates `<title>` (`তাবলীগ — tablig.pages.dev` on overview, `<Topic> | তাবলীগ` on topic pages).
@@ -120,7 +124,7 @@
   - Instead, `PageHeader.tsx` renders a compact `40x40px` bordered burger menu button (`bg-white`, `border-[#E5DFD3]`, `rounded-lg`) inline directly to the left of the page `<h1>` heading, **fixed at the top** (`fixed top-0 left-0 right-0 z-20 h-16 transform-gpu border-b border-[#E5DFD3] bg-[#FAF8F4]`) with `pt-20` on `<main>` and `overscroll-behavior-y: none` / `overflow-x: clip` in `src/index.css` so the header stays rock-solid without jitter in installed mobile PWAs. (Resets to `lg:static lg:border-b-0 lg:transform-none` on desktop.)
   - Tapping the burger button opens a slide-over drawer (`w-72 max-w-[84vw]`) with backdrop click, close button, `Escape` key handler, and body scroll lock.
 - **Sidebar Contents (Top to Bottom):**
-  1. **Compact Brand Header (`px-4 py-3.5`):** Title (`তাবলীগ`) + clickable subtitle (`tablig.pages.dev`). Clicking returns to the Overview page.
+  1. **Compact Brand Header (`px-4 py-3.5`):** Title (`তাবলীগ`) + clickable subtitle (`tablig.pages.dev`). Clicking once returns to the Overview page; tapping 5 times rapidly opens the hidden `/admin` feedback inbox.
   2. **Text-Only Topic Navigation List:** Lists all `VISIBLE_TOPICS` (currently 5 visible; `varsity-contacts` has `hidden: true` until real phone numbers are added) **without icons**. Active item gets `bg-[#E8F3EE] font-semibold text-[#0F5C43]`. `"Overview"` is intentionally omitted from the sidebar list.
   3. **Footer Controls:** Optional `"অ্যাপ ইনস্টল করুন"` button (only rendered when browser `beforeinstallprompt` is active), 4-step reading text size selector (`ছোট` / `স্বাভাবিক` / `বড়` / `অতি বড়`), and a subtle feedback prompt card (`"কোনো ভুল সংশোধন বা পরামর্শ থাকলে জানান"` + `"মতামত / সংশোধন পাঠান"` button opening `FeedbackModal`). *(Note: The sidebar attribution/verification box and English language toggle have been removed.)*
 
@@ -177,7 +181,7 @@ _(Note: `talim-etiquette` and `principles-mashwara` were previously removed per 
 3. **Updating University Coordinator Numbers:**
    - Edit `VARSITY_DIRECTORY` in `src/data/varsityContacts.ts`.
 4. **Supabase Feedback & Image Uploads Setup:**
-   - Run `supabase/feedback_table.sql` in Supabase SQL Editor.
+   - Run `supabase/feedback_table.sql` in Supabase SQL Editor (when adding new columns/policies later, share only the incremental SQL snippet in chat).
    - Follow `supabase/storage_bucket_guide.md` to create the `feedback-images` bucket and `INSERT` policy.
    - Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (or `VITE_SUPABASE_ANON_KEY`) in `.env.local` (and Cloudflare Pages Environment Variables for production).
 5. **Syncing Documentation:**

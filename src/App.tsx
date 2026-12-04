@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AdminFeedbackPage } from './components/AdminFeedbackPage';
 import { FeedbackModal } from './components/FeedbackModal';
 import { OverviewPage } from './components/OverviewPage';
 import { Sidebar } from './components/Sidebar';
@@ -22,10 +23,16 @@ const FONT_SCALE_VALUES: Record<FontScale, string> = {
 
 function parsePathRoute(): PageRoute {
   const pathCleaned = window.location.pathname.replace(/^\/+|\/+$/g, '').trim();
+  if (pathCleaned === 'admin') {
+    return 'admin';
+  }
   if (pathCleaned && pathCleaned in TOPIC_MAP) {
     return pathCleaned as TopicId;
   }
   const hashCleaned = window.location.hash.replace(/^#\/?/, '').trim();
+  if (hashCleaned === 'admin') {
+    return 'admin';
+  }
   if (hashCleaned && hashCleaned in TOPIC_MAP) {
     return hashCleaned as TopicId;
   }
@@ -55,6 +62,8 @@ export default function App() {
   useEffect(() => {
     if (activeRoute === 'overview') {
       document.title = `${UI_COPY.brandTitle} — ${UI_COPY.brandSubtitle}`;
+    } else if (activeRoute === 'admin') {
+      document.title = `ফিডব্যাক ইনবক্স | ${UI_COPY.brandTitle}`;
     } else {
       const topicTitle = TOPIC_MAP[activeRoute].title;
       document.title = `${topicTitle} | ${UI_COPY.brandTitle}`;
@@ -173,6 +182,10 @@ export default function App() {
     setFeedbackOpen(false);
   }, []);
 
+  const handleOpenAdmin = useCallback(() => {
+    navigateTo('admin');
+  }, [navigateTo]);
+
   return (
     <div className="min-h-screen bg-[#FAF8F4] text-[#1C2421]">
       <Sidebar
@@ -185,6 +198,7 @@ export default function App() {
         onChangeFontScale={setFontScale}
         onInstallApp={handleInstallApp}
         onOpenFeedback={handleOpenFeedback}
+        onOpenAdmin={handleOpenAdmin}
         onCloseMobile={handleCloseMenu}
       />
 
@@ -193,6 +207,11 @@ export default function App() {
           {activeRoute === 'overview' ? (
             <OverviewPage
               onSelectTopic={handleSelectTopic}
+              onOpenMenu={handleOpenMenu}
+            />
+          ) : activeRoute === 'admin' ? (
+            <AdminFeedbackPage
+              onSelectOverview={handleSelectOverview}
               onOpenMenu={handleOpenMenu}
             />
           ) : (

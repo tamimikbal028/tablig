@@ -8,7 +8,7 @@ export type TopicId =
   | 'maghrib-bayan'
   | 'varsity-contacts';
 
-export type PageRoute = 'overview' | TopicId;
+export type PageRoute = 'overview' | 'admin' | TopicId;
 
 export interface SectionPart {
   label: string;

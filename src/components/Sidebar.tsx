@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Download, MessageSquare, X } from 'lucide-react';
 import { VISIBLE_TOPICS, UI_COPY } from '../data/topics';
 import type { FontScale, PageRoute, TopicId } from '../types/content';
@@ -12,10 +13,12 @@ interface SidebarProps {
   onChangeFontScale: (scale: FontScale) => void;
   onInstallApp: () => void;
   onOpenFeedback: () => void;
+  onOpenAdmin: () => void;
   onCloseMobile: () => void;
 }
 
 const FONT_SCALE_KEYS: FontScale[] = ['sm', 'md', 'lg', 'xl'];
+const ADMIN_TAP_THRESHOLD = 5;
 
 export function Sidebar({
   activeRoute,
@@ -27,11 +30,54 @@ export function Sidebar({
   onChangeFontScale,
   onInstallApp,
   onOpenFeedback,
+  onOpenAdmin,
   onCloseMobile,
 }: SidebarProps) {
+  const tapCountRef = useRef(0);
+  const resetTimerRef = useRef<number | null>(null);
+  const singleTapTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (resetTimerRef.current !== null) {
+        window.clearTimeout(resetTimerRef.current);
+      }
+      if (singleTapTimerRef.current !== null) {
+        window.clearTimeout(singleTapTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleOverviewClick = () => {
-    onSelectOverview();
-    onCloseMobile();
+    if (singleTapTimerRef.current !== null) {
+      window.clearTimeout(singleTapTimerRef.current);
+      singleTapTimerRef.current = null;
+    }
+    if (resetTimerRef.current !== null) {
+      window.clearTimeout(resetTimerRef.current);
+    }
+
+    tapCountRef.current += 1;
+
+    if (tapCountRef.current >= ADMIN_TAP_THRESHOLD) {
+      tapCountRef.current = 0;
+      onOpenAdmin();
+      onCloseMobile();
+      return;
+    }
+
+    if (tapCountRef.current === 1) {
+      singleTapTimerRef.current = window.setTimeout(() => {
+        singleTapTimerRef.current = null;
+        onSelectOverview();
+        onCloseMobile();
+      }, 320);
+    }
+
+    resetTimerRef.current = window.setTimeout(() => {
+      tapCountRef.current = 0;
+      resetTimerRef.current = null;
+    }, 1200);
   };
 
   const handleTopicClick = (topicId: TopicId) => {
