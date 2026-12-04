@@ -141,7 +141,7 @@ export function Sidebar({
         </nav>
       </div>
 
-      {/* Footer Controls: Optional Install Button + Font Size */}
+      {/* Footer Controls: Optional Install Button, Feedback, Font Size */}
       <div className="space-y-2.5 border-t border-[#E5DFD3] px-3 py-3">
         {canInstall && (
           <button
@@ -156,6 +156,22 @@ export function Sidebar({
             <span>{UI_COPY.installApp}</span>
           </button>
         )}
+
+        <div className="rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] p-2.5">
+          <p className="text-[12px] leading-snug text-[#5A6560]">
+            {UI_COPY.feedback.sidebarPrompt}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              onCloseMobile();
+              onOpenFeedback();
+            }}
+            className="mt-2 flex min-h-9 w-full items-center justify-center gap-1.5 rounded-md border border-[#9CC7B4] bg-[#EAF5F0] px-2.5 py-1.5 text-[12.5px] font-semibold text-[#0F5C43] transition-colors duration-150 hover:border-[#0F5C43] hover:bg-[#E1F1E9]"
+          >
+            <span>{UI_COPY.feedback.buttonLabel}</span>
+          </button>
+        </div>
 
         <div>
           <div className="mb-1 px-0.5 text-[11.5px] font-medium text-[#5A6560]">
@@ -182,23 +198,6 @@ export function Sidebar({
               </button>
             ))}
           </div>
-        </div>
-
-        <div className="rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] p-2.5">
-          <p className="text-[12px] leading-snug text-[#5A6560]">
-            {UI_COPY.feedback.sidebarPrompt}
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              onCloseMobile();
-              onOpenFeedback();
-            }}
-            className="mt-2 flex min-h-9 w-full items-center justify-center gap-1.5 rounded-md border border-[#9CC7B4] bg-[#EAF5F0] px-2.5 py-1.5 text-[12.5px] font-semibold text-[#0F5C43] transition-colors duration-150 hover:border-[#0F5C43] hover:bg-[#E1F1E9]"
-          >
-           
-            <span>{UI_COPY.feedback.buttonLabel}</span>
-          </button>
         </div>
       </div>
     </div>

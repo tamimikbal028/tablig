@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   Check,
   Copy,
   KeyRound,
+  MoreVertical,
   Pencil,
   Plus,
   RefreshCw,
@@ -130,6 +131,30 @@ export function SamanaDirectory() {
   const [editHolder, setEditHolder] = useState('');
   const [busyItemId, setBusyItemId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!openMenuId) {
+      return;
+    }
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (!target?.closest('[data-samana-menu]')) {
+        setOpenMenuId(null);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpenMenuId(null);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openMenuId]);
 
   const openListByCode = async (rawCode: string, fromCreate = false) => {
     const normalized = rawCode.trim().toUpperCase();
@@ -282,6 +307,7 @@ export function SamanaDirectory() {
   };
 
   const startEditing = (item: SamanaItem) => {
+    setOpenMenuId(null);
     setEditingId(item.id);
     setEditName(item.name);
     setEditQty(toBengaliDigits(item.quantity));
@@ -669,8 +695,8 @@ export function SamanaDirectory() {
       )}
 
       {/* Items List Card */}
-      <section className="overflow-hidden rounded-xl border border-[#E5DFD3] bg-white">
-        <div className="flex items-center justify-between border-b border-[#D6E6DE] bg-[#F6FAF8] px-5 py-3">
+      <section className="rounded-xl border border-[#E5DFD3] bg-white">
+        <div className="flex items-center justify-between rounded-t-xl border-b border-[#D6E6DE] bg-[#F6FAF8] px-5 py-3">
           <span className="text-[14.5px] font-semibold text-[#0F5C43]">সামানার তালিকা</span>
           <span className="text-[13px] font-medium tabular-nums text-[#5A6560]">
             মোট {toBengaliDigits(items.length)}টি
@@ -689,7 +715,10 @@ export function SamanaDirectory() {
 
               if (isEditing) {
                 return (
-                  <div key={item.id} className="space-y-2.5 bg-[#FAF8F4] px-4 py-3.5 sm:px-5">
+                  <div
+                    key={item.id}
+                    className="space-y-2.5 bg-[#FAF8F4] px-4 py-3.5 last:rounded-b-xl sm:px-5"
+                  >
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
                       <input
                         type="text"
@@ -738,7 +767,7 @@ export function SamanaDirectory() {
               return (
                 <div
                   key={item.id}
-                  className="flex flex-col gap-2.5 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+                  className="flex items-center justify-between gap-2.5 px-4 py-3 sm:px-5"
                 >
                   <div className="flex min-w-0 items-start gap-3">
                     <span className="mt-0.5 inline-flex h-7 min-w-7.5 shrink-0 items-center justify-center rounded-md border border-[#9CC7B4] bg-[#E6F3EC] px-1.5 text-[12.5px] font-semibold tabular-nums text-[#0F5C43]">
@@ -761,7 +790,7 @@ export function SamanaDirectory() {
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
+                  <div className="relative flex shrink-0 items-center gap-1.5" data-samana-menu>
                     {confirmDeleteId === item.id ? (
                       <>
                         <button
@@ -786,23 +815,45 @@ export function SamanaDirectory() {
                         <button
                           type="button"
                           disabled={isBusy}
-                          onClick={() => startEditing(item)}
-                          aria-label="এডিট করুন"
-                          className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] px-2.5 py-1 text-[12.5px] font-medium text-[#1C2421] hover:border-[#9CC7B4] hover:text-[#0F5C43]"
+                          onClick={() =>
+                            setOpenMenuId((prev) => (prev === item.id ? null : item.id))
+                          }
+                          aria-label="অপশন মেনু"
+                          aria-expanded={openMenuId === item.id}
+                          aria-haspopup="menu"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-[#5A6560] transition-colors duration-150 hover:border-[#E5DFD3] hover:bg-[#FAF8F4] hover:text-[#1C2421] disabled:opacity-60"
                         >
-                          <Pencil className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
-                          <span>এডিট</span>
+                          <MoreVertical className="h-4.5 w-4.5" strokeWidth={2} aria-hidden="true" />
                         </button>
-                        <button
-                          type="button"
-                          disabled={isBusy}
-                          onClick={() => setConfirmDeleteId(item.id)}
-                          aria-label="ডিলিট"
-                          className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-[#E5DFD3] bg-white px-2.5 py-1 text-[12.5px] font-medium text-[#5A6560] hover:border-[#E5C5C0] hover:text-[#8C2D25]"
-                        >
-                          <Trash2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
-                          <span>ডিলিট</span>
-                        </button>
+
+                        {openMenuId === item.id && (
+                          <div
+                            role="menu"
+                            className="absolute top-full right-0 z-20 mt-1 w-32 rounded-lg border border-[#E5DFD3] bg-white p-1 shadow-md"
+                          >
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => startEditing(item)}
+                              className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] font-medium text-[#1C2421] transition-colors hover:bg-[#EAF5F0] hover:text-[#0F5C43]"
+                            >
+                              <Pencil className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
+                              <span>এডিট</span>
+                            </button>
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setOpenMenuId(null);
+                                setConfirmDeleteId(item.id);
+                              }}
+                              className="flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-[13px] font-medium text-[#8C2D25] transition-colors hover:bg-[#FDF4F3]"
+                            >
+                              <Trash2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
+                              <span>ডিলিট</span>
+                            </button>
+                          </div>
+                        )}
                       </>
                     )}
                   </div>
