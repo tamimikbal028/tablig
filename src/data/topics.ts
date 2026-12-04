@@ -743,8 +743,14 @@ export const TOPICS: TopicData[] = [
     ]
   },
   {
-    "id": "varsity-contacts",
+    "id": "samana",
     "order": 7,
+    "title": "ইজতেমায়ী সামানা",
+    "sections": []
+  },
+  {
+    "id": "varsity-contacts",
+    "order": 8,
     "hidden": true,
     "title": "ভার্সিটি যোগাযোগ",
     "sections": []

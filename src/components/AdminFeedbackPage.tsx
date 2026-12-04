@@ -193,7 +193,7 @@ export function AdminFeedbackPage({
     setBusyId(null);
     setConfirmDeleteId(null);
     if (error) {
-      setFetchError(`মুছে ফেলা যায়নি (${error.message})`);
+      setFetchError(`ডিলিট করা যায়নি (${error.message})`);
       return;
     }
 
@@ -493,7 +493,7 @@ export function AdminFeedbackPage({
                               onClick={() => void handleDelete(row.id)}
                               className="inline-flex min-h-9 items-center rounded-lg border border-[#E5C5C0] bg-[#FDF4F3] px-3 py-1.5 text-[13px] font-semibold text-[#8C2D25] hover:border-[#8C2D25] disabled:opacity-60"
                             >
-                              হ্যাঁ, মুছুন
+                              হ্যাঁ, ডিলিট
                             </button>
                             <button
                               type="button"
@@ -512,7 +512,7 @@ export function AdminFeedbackPage({
                             className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5DFD3] bg-white px-3 py-1.5 text-[13px] font-medium text-[#5A6560] transition-colors duration-150 hover:border-[#E5C5C0] hover:text-[#8C2D25] disabled:opacity-60"
                           >
                             <Trash2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
-                            <span>মুছুন</span>
+                            <span>ডিলিট</span>
                           </button>
                         )}
                       </div>

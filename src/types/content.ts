@@ -7,6 +7,7 @@ export type TopicId =
   | 'fajr-bayan'
   | 'maghrib-bayan'
   | 'nasihat'
+  | 'samana'
   | 'varsity-contacts';
 
 export type PageRoute = 'overview' | 'admin' | TopicId;
@@ -59,4 +60,20 @@ export interface VarsityDirectoryGroup {
   shortCode: string;
   location: string;
   contacts: VarsityContact[];
+}
+
+export interface SamanaList {
+  id: string;
+  access_code: string;
+  title: string;
+  created_at: string;
+}
+
+export interface SamanaItem {
+  id: string;
+  name: string;
+  quantity: string;
+  holder: string | null;
+  created_at: string;
+  updated_at: string;
 }

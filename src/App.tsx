@@ -203,7 +203,7 @@ export default function App() {
       />
 
       <div className="lg:pl-64">
-        <main className="min-h-screen px-4 pb-16 pt-20 sm:px-8 sm:pt-20 lg:px-12 lg:pt-12">
+        <main className="min-h-screen px-4 pb-12 pt-17 sm:px-8 sm:pt-17 lg:px-12 lg:pt-6">
           {activeRoute === 'overview' ? (
             <OverviewPage
               onSelectTopic={handleSelectTopic}

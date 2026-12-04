@@ -125,7 +125,7 @@ export const VARSITY_DIRECTORY: VarsityDirectoryGroup[] = [
 
 export const CONTACTS_UI_COPY = {
   searchPlaceholder: 'ভার্সিটি, এলাকা বা সাথীর নাম দিয়ে খুঁজুন...',
-  clearSearch: 'মুছুন',
+  clearSearch: 'ক্লিয়ার করুন',
   callLabel: 'কল',
   copyLabel: 'কপি',
   copiedLabel: 'কপি হয়েছে',

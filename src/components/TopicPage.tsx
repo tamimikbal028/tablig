@@ -4,6 +4,7 @@ import { VISIBLE_TOPICS, UI_COPY } from '../data/topics';
 import type { TopicData, TopicId } from '../types/content';
 import { formatBadgeNumber, formatNumber } from '../utils/formatters';
 import { PageHeader } from './PageHeader';
+import { SamanaDirectory } from './SamanaDirectory';
 import { VarsityDirectory } from './VarsityDirectory';
 
 interface TopicPageProps {
@@ -70,10 +71,7 @@ export function TopicPage({
 
   return (
     <article className="mx-auto w-full max-w-3xl">
-      <PageHeader
-        title={topic.title}
-        onOpenMenu={onOpenMenu}
-      />
+      <PageHeader title={topic.title} onOpenMenu={onOpenMenu} />
 
       {showExpandToggle && (
         <div className="mb-3.5 flex justify-end">
@@ -277,6 +275,8 @@ export function TopicPage({
             })}
           </div>
         ))}
+
+      {topic.id === 'samana' && <SamanaDirectory />}
 
       {topic.id === 'varsity-contacts' && <VarsityDirectory />}
 
