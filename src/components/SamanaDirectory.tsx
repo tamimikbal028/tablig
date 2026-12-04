@@ -117,8 +117,9 @@ export function SamanaDirectory() {
   const [copiedCode, setCopiedCode] = useState(false);
 
   // Add item form
+  const [showAddForm, setShowAddForm] = useState(false);
   const [itemName, setItemName] = useState('');
-  const [itemQty, setItemQty] = useState('');
+  const [itemQty, setItemQty] = useState('১');
   const [itemHolder, setItemHolder] = useState('');
   const [addingItem, setAddingItem] = useState(false);
 
@@ -259,7 +260,7 @@ export function SamanaDirectory() {
     const { data, error } = await supabase.rpc('add_samana_item', {
       p_code: activeList.access_code,
       p_name: trimmedName,
-      p_quantity: itemQty.trim() || '১টি',
+      p_quantity: toBengaliDigits(itemQty.trim()) || '১',
       p_holder: itemHolder.trim() || null,
     });
     setAddingItem(false);
@@ -276,14 +277,14 @@ export function SamanaDirectory() {
     setItems(nextItems);
     saveListCache({ list: activeList, items: nextItems });
     setItemName('');
-    setItemQty('');
+    setItemQty('১');
     setItemHolder('');
   };
 
   const startEditing = (item: SamanaItem) => {
     setEditingId(item.id);
     setEditName(item.name);
-    setEditQty(item.quantity);
+    setEditQty(toBengaliDigits(item.quantity));
     setEditHolder(item.holder ?? '');
     setConfirmDeleteId(null);
     setErrorText('');
@@ -309,7 +310,7 @@ export function SamanaDirectory() {
       p_code: activeList.access_code,
       p_item_id: itemId,
       p_name: trimmedName,
-      p_quantity: editQty.trim() || '১টি',
+      p_quantity: toBengaliDigits(editQty.trim()) || '১',
       p_holder: editHolder.trim() || null,
     });
     setBusyItemId(null);
@@ -582,6 +583,19 @@ export function SamanaDirectory() {
             />
             <span>রিফ্রেশ</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setShowAddForm((prev) => !prev)}
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#0F5C43] bg-[#0F5C43] px-3 py-1.5 text-[13px] font-semibold text-white transition-colors duration-150 hover:bg-[#0B4A35]"
+          >
+            {showAddForm ? (
+              <X className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Plus className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+            )}
+            <span>{showAddForm ? 'বন্ধ করুন' : 'যোগ করুন'}</span>
+          </button>
         </div>
       </div>
 
@@ -601,49 +615,58 @@ export function SamanaDirectory() {
       )}
 
       {/* Add New Item Form */}
-      <form
-        onSubmit={handleAddItem}
-        className="rounded-xl border border-[#E5DFD3] bg-white p-4 sm:p-5"
-      >
-        <div className="mb-3 text-[14.5px] font-semibold text-[#1C2421]">নতুন সামানা যোগ করুন</div>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
-          <input
-            type="text"
-            required
-            value={itemName}
-            onChange={(event) => setItemName(event.target.value)}
-            placeholder="সামানার নাম (যেমন: বড় পাতিল)"
-            aria-label="সামানার নাম"
-            className="min-h-10 rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] px-3 py-2 text-[14.5px] text-[#1C2421] placeholder:text-[#5A6560]/75 focus:border-[#0F5C43] focus:bg-white focus:outline-none sm:col-span-5"
-          />
-          <input
-            type="text"
-            value={itemQty}
-            onChange={(event) => setItemQty(event.target.value)}
-            placeholder="সংখ্যা (যেমন: ২টি)"
-            aria-label="সংখ্যা বা পরিমাণ"
-            className="min-h-10 rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] px-3 py-2 text-[14.5px] text-[#1C2421] placeholder:text-[#5A6560]/75 focus:border-[#0F5C43] focus:bg-white focus:outline-none sm:col-span-3"
-          />
-          <input
-            type="text"
-            value={itemHolder}
-            onChange={(event) => setItemHolder(event.target.value)}
-            placeholder="নোট (ঐচ্ছিক)"
-            aria-label="নোট"
-            className="min-h-10 rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] px-3 py-2 text-[14.5px] text-[#1C2421] placeholder:text-[#5A6560]/75 focus:border-[#0F5C43] focus:bg-white focus:outline-none sm:col-span-4"
-          />
-        </div>
-        <div className="mt-3 flex justify-end">
-          <button
-            type="submit"
-            disabled={addingItem}
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#0F5C43] bg-[#0F5C43] px-4 py-1.5 text-[14px] font-semibold text-white transition-colors duration-150 hover:bg-[#0B4A35] disabled:cursor-not-allowed disabled:opacity-65"
-          >
-            <Plus className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-            <span>{addingItem ? 'যোগ হচ্ছে...' : 'যোগ করুন'}</span>
-          </button>
-        </div>
-      </form>
+      {showAddForm && (
+        <form
+          onSubmit={handleAddItem}
+          className="rounded-xl border border-[#E5DFD3] bg-white p-4 sm:p-5"
+        >
+          <div className="mb-3 text-[14.5px] font-semibold text-[#1C2421]">নতুন সামানা যোগ করুন</div>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-12">
+            <input
+              type="text"
+              required
+              value={itemName}
+              onChange={(event) => setItemName(event.target.value)}
+              placeholder="সামানার নাম (যেমন: বড় পাতিল)"
+              aria-label="সামানার নাম"
+              className="min-h-10 rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] px-3 py-2 text-[14.5px] text-[#1C2421] placeholder:text-[#5A6560]/75 focus:border-[#0F5C43] focus:bg-white focus:outline-none sm:col-span-5"
+            />
+            <input
+              type="text"
+              value={itemQty}
+              onChange={(event) => setItemQty(toBengaliDigits(event.target.value))}
+              placeholder="সংখ্যা (যেমন: ২টি)"
+              aria-label="সংখ্যা বা পরিমাণ"
+              className="min-h-10 rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] px-3 py-2 text-[14.5px] text-[#1C2421] placeholder:text-[#5A6560]/75 focus:border-[#0F5C43] focus:bg-white focus:outline-none sm:col-span-3"
+            />
+            <input
+              type="text"
+              value={itemHolder}
+              onChange={(event) => setItemHolder(event.target.value)}
+              placeholder="নোট (ঐচ্ছিক)"
+              aria-label="নোট"
+              className="min-h-10 rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] px-3 py-2 text-[14.5px] text-[#1C2421] placeholder:text-[#5A6560]/75 focus:border-[#0F5C43] focus:bg-white focus:outline-none sm:col-span-4"
+            />
+          </div>
+          <div className="mt-3 flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowAddForm(false)}
+              className="inline-flex min-h-10 items-center rounded-lg border border-[#E5DFD3] bg-white px-4 py-1.5 text-[14px] font-medium text-[#5A6560] hover:border-[#9CC7B4] hover:text-[#1C2421]"
+            >
+              বাতিল
+            </button>
+            <button
+              type="submit"
+              disabled={addingItem}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-[#0F5C43] bg-[#0F5C43] px-4 py-1.5 text-[14px] font-semibold text-white transition-colors duration-150 hover:bg-[#0B4A35] disabled:cursor-not-allowed disabled:opacity-65"
+            >
+              <Plus className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+              <span>{addingItem ? 'যোগ হচ্ছে...' : 'যোগ করুন'}</span>
+            </button>
+          </div>
+        </form>
+      )}
 
       {/* Items List Card */}
       <section className="overflow-hidden rounded-xl border border-[#E5DFD3] bg-white">
@@ -656,7 +679,7 @@ export function SamanaDirectory() {
 
         {items.length === 0 ? (
           <div className="px-5 py-8 text-center text-[14.5px] text-[#5A6560]">
-            এখনো কোনো সামানা যোগ করা হয়নি। উপরের ঘর থেকে প্রথম সামানা যোগ করুন।
+            এখনো কোনো সামানা যোগ করা হয়নি। উপরের "যোগ করুন" বাটন থেকে প্রথম সামানা যোগ করুন।
           </div>
         ) : (
           <div className="divide-y divide-[#EFEBE2]">
@@ -678,7 +701,7 @@ export function SamanaDirectory() {
                       <input
                         type="text"
                         value={editQty}
-                        onChange={(event) => setEditQty(event.target.value)}
+                        onChange={(event) => setEditQty(toBengaliDigits(event.target.value))}
                         placeholder="সংখ্যা"
                         className="min-h-10 rounded-lg border border-[#E5DFD3] bg-white px-3 py-1.5 text-[14.5px] text-[#1C2421] focus:border-[#0F5C43] focus:outline-none sm:col-span-3"
                       />
@@ -727,7 +750,7 @@ export function SamanaDirectory() {
                           {item.name}
                         </span>
                         <span className="text-[calc(13.5px*var(--reading-scale))] font-semibold text-[#0F5C43]">
-                          ({item.quantity})
+                          ({toBengaliDigits(item.quantity)})
                         </span>
                       </div>
                       {item.holder && (
