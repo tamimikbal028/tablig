@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Check, Copy, MapPin, Phone, RefreshCw, Search, X } from 'lucide-react';
+import { Check, Copy, MapPin, Phone, RefreshCw } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type { MicrobusContact } from '../types/content';
-import { formatBadgeNumber, toBengaliDigits } from '../utils/formatters';
+import { formatBadgeNumber, toBengaliDigits, toEnglishDigits } from '../utils/formatters';
 
 const MICROBUS_CACHE_KEY = 'tablig_microbus_cache';
 
@@ -28,7 +28,7 @@ function loadMicrobusCache(): MicrobusContact[] {
 }
 
 /**
- * Public searchable directory of microbus/transport contacts grouped by
+ * Public directory of microbus/transport contacts grouped by
  * Markaz or area, backed by Supabase with offline localStorage cache fallback.
  */
 export function MicrobusDirectory() {
@@ -36,7 +36,6 @@ export function MicrobusDirectory() {
   const [loading, setLoading] = useState(false);
   const [isOfflineCache, setIsOfflineCache] = useState(false);
   const [errorText, setErrorText] = useState('');
-  const [query, setQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const loadContacts = useCallback(async () => {
@@ -89,36 +88,10 @@ export function MicrobusDirectory() {
     void loadContacts();
   }, [loadContacts]);
 
-  const filteredContacts = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) {
-      return contacts;
-    }
-    const numericQuery = normalized.replace(/\D/g, '');
-
-    return contacts.filter((item) => {
-      const textMatch =
-        item.area.toLowerCase().includes(normalized) ||
-        item.driver_name.toLowerCase().includes(normalized) ||
-        (item.vehicle_info?.toLowerCase().includes(normalized) ?? false) ||
-        (item.notes?.toLowerCase().includes(normalized) ?? false);
-
-      if (textMatch) {
-        return true;
-      }
-
-      if (numericQuery) {
-        return item.phone.replace(/\D/g, '').includes(numericQuery);
-      }
-
-      return item.phone.toLowerCase().includes(normalized);
-    });
-  }, [contacts, query]);
-
   const groupedByArea = useMemo(() => {
     const map = new Map<string, { area: string; items: MicrobusContact[] }>();
 
-    for (const item of filteredContacts) {
+    for (const item of contacts) {
       const label = item.area.trim();
       const key = label.toLowerCase();
       const existing = map.get(key);
@@ -130,10 +103,10 @@ export function MicrobusDirectory() {
     }
 
     return Array.from(map.values());
-  }, [filteredContacts]);
+  }, [contacts]);
 
   const handleCopyPhone = async (contactId: string, phone: string) => {
-    const rawNumber = phone.replace(/[^\d+]/g, '');
+    const rawNumber = toEnglishDigits(phone).replace(/[^\d+]/g, '');
     try {
       await navigator.clipboard.writeText(rawNumber);
       setCopiedId(contactId);
@@ -147,47 +120,25 @@ export function MicrobusDirectory() {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      {/* Search + Refresh Row */}
-      <div className="flex items-center gap-2">
-        <div className="relative flex-1">
-          <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#5A6560]"
-            strokeWidth={1.9}
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="মারকাজ, এলাকা, গাড়ির ধরন বা নাম দিয়ে খুঁজুন..."
-            aria-label="মারকাজ, এলাকা, গাড়ির ধরন বা নাম দিয়ে খুঁজুন"
-            className="min-h-11 w-full rounded-xl border border-[#E5DFD3] bg-white py-2.5 pr-10 pl-10 text-[15px] text-[#1C2421] placeholder:text-[#5A6560]/80 transition-colors duration-150 focus:border-[#0F5C43] focus:outline-none"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              aria-label="ক্লিয়ার করুন"
-              className="absolute top-1/2 right-2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#5A6560] transition-colors duration-150 hover:bg-[#F3EFE6] hover:text-[#1C2421]"
-            >
-              <X className="h-4 w-4" strokeWidth={2} />
-            </button>
-          )}
-        </div>
+      {/* Summary & Refresh Row */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[13.5px] font-medium text-[#5A6560]">
+          মোট {toBengaliDigits(contacts.length)}টি নম্বর
+        </span>
 
         <button
           type="button"
           disabled={loading}
           onClick={() => void loadContacts()}
           aria-label="তালিকা রিফ্রেশ করুন"
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-[#E5DFD3] bg-white px-3.5 py-2 text-[13.5px] font-medium text-[#1C2421] transition-colors duration-150 hover:border-[#9CC7B4] hover:text-[#0F5C43] disabled:opacity-60"
+          className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-[#E5DFD3] bg-white px-3 py-1.5 text-[13px] font-medium text-[#1C2421] transition-colors duration-150 hover:border-[#9CC7B4] hover:text-[#0F5C43] disabled:opacity-60"
         >
           <RefreshCw
-            className={`h-4 w-4 shrink-0 ${loading ? 'animate-spin' : ''}`}
+            className={`h-3.5 w-3.5 shrink-0 ${loading ? 'animate-spin' : ''}`}
             strokeWidth={2}
             aria-hidden="true"
           />
-          <span className="hidden sm:inline">রিফ্রেশ</span>
+          <span>রিফ্রেশ</span>
         </button>
       </div>
 
@@ -214,20 +165,6 @@ export function MicrobusDirectory() {
       ) : contacts.length === 0 ? (
         <div className="rounded-xl border border-[#E5DFD3] bg-white px-5 py-8 text-center text-[15px] text-[#5A6560]">
           এখনো কোনো মাইক্রোবাসের নম্বর যোগ করা হয়নি।
-        </div>
-      ) : groupedByArea.length === 0 ? (
-        <div className="rounded-xl border border-[#E5DFD3] bg-white px-5 py-8 text-center sm:px-6">
-          <p className="text-[16px] font-semibold text-[#1C2421]">কোনো মিল পাওয়া যায়নি</p>
-          <p className="mt-1.5 text-[14px] text-[#5A6560]">
-            অন্য মারকাজ, এলাকা বা গাড়ির ধরন লিখে খুঁজে দেখুন।
-          </p>
-          <button
-            type="button"
-            onClick={() => setQuery('')}
-            className="mt-4 inline-flex min-h-10 items-center rounded-lg border border-[#9CC7B4] bg-[#EAF5F0] px-4 py-1.5 text-[14px] font-semibold text-[#0F5C43] transition-colors duration-150 hover:border-[#0F5C43]"
-          >
-            সব দেখুন
-          </button>
         </div>
       ) : (
         <div className="space-y-4 sm:space-y-5">
@@ -259,7 +196,9 @@ export function MicrobusDirectory() {
               <div className="divide-y divide-[#EFEBE2]">
                 {group.items.map((contact) => {
                   const isCopied = copiedId === contact.id;
-                  const telHref = `tel:${contact.phone.replace(/[^\d+]/g, '')}`;
+                  const englishPhone = toEnglishDigits(contact.phone);
+                  const bengaliPhone = toBengaliDigits(englishPhone);
+                  const telHref = `tel:${englishPhone.replace(/[^\d+]/g, '')}`;
 
                   return (
                     <div
@@ -284,11 +223,19 @@ export function MicrobusDirectory() {
                           </div>
                         )}
 
-                        <div
-                          dir="ltr"
-                          className="mt-1.5 inline-block text-[calc(15px*var(--reading-scale))] font-medium tabular-nums tracking-wide text-[#0F5C43]"
-                        >
-                          {contact.phone}
+                        <div className="mt-1.5 flex flex-col items-start gap-0.5 tabular-nums">
+                          <span
+                            dir="ltr"
+                            className="text-[calc(15.5px*var(--reading-scale))] font-semibold tracking-wide text-[#0F5C43]"
+                          >
+                            {bengaliPhone}
+                          </span>
+                          <span
+                            dir="ltr"
+                            className="text-[calc(14px*var(--reading-scale))] font-medium tracking-wide text-[#5A6560]"
+                          >
+                            {englishPhone}
+                          </span>
                         </div>
                       </div>
 
