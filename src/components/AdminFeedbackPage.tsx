@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { toBengaliDigits } from '../utils/formatters';
+import { AdminMicrobusPanel } from './AdminMicrobusPanel';
 import { PageHeader } from './PageHeader';
 
 interface FeedbackRow {
@@ -27,6 +28,7 @@ interface FeedbackRow {
 }
 
 type StatusFilter = 'all' | 'pending' | 'resolved';
+type AdminTab = 'feedback' | 'microbus';
 
 interface AdminFeedbackPageProps {
   onSelectOverview: () => void;
@@ -68,6 +70,7 @@ export function AdminFeedbackPage({
   const [loadingItems, setLoadingItems] = useState(false);
   const [fetchError, setFetchError] = useState('');
   const [filter, setFilter] = useState<StatusFilter>('all');
+  const [adminTab, setAdminTab] = useState<AdminTab>('feedback');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
@@ -223,7 +226,7 @@ export function AdminFeedbackPage({
 
   return (
     <div className="mx-auto w-full max-w-3xl">
-      <PageHeader title="ফিডব্যাক ইনবক্স" onOpenMenu={onOpenMenu} />
+      <PageHeader title="অ্যাডমিন প্যানেল" onOpenMenu={onOpenMenu} />
 
       {!isSupabaseConfigured || !supabase ? (
         <div className="rounded-xl border border-[#E5DFD3] bg-white px-5 py-6 text-[15px] text-[#5A6560]">
@@ -323,19 +326,21 @@ export function AdminFeedbackPage({
             </div>
 
             <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => void loadFeedback()}
-                disabled={loadingItems}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] px-3 py-1.5 text-[13px] font-medium text-[#1C2421] transition-colors duration-150 hover:border-[#9CC7B4] hover:text-[#0F5C43] disabled:opacity-60"
-              >
-                <RefreshCw
-                  className={`h-3.5 w-3.5 shrink-0 ${loadingItems ? 'animate-spin' : ''}`}
-                  strokeWidth={2}
-                  aria-hidden="true"
-                />
-                <span>রিফ্রেশ</span>
-              </button>
+              {adminTab === 'feedback' && (
+                <button
+                  type="button"
+                  onClick={() => void loadFeedback()}
+                  disabled={loadingItems}
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] px-3 py-1.5 text-[13px] font-medium text-[#1C2421] transition-colors duration-150 hover:border-[#9CC7B4] hover:text-[#0F5C43] disabled:opacity-60"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 shrink-0 ${loadingItems ? 'animate-spin' : ''}`}
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                  <span>রিফ্রেশ</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -348,7 +353,45 @@ export function AdminFeedbackPage({
             </div>
           </div>
 
-          {/* Filter Tabs */}
+          {/* Admin Section Tabs */}
+          <div
+            role="tablist"
+            aria-label="অ্যাডমিন সেকশন"
+            className="grid grid-cols-2 gap-1 rounded-xl border border-[#E5DFD3] bg-[#F3EFE6] p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={adminTab === 'feedback'}
+              onClick={() => setAdminTab('feedback')}
+              className={`min-h-10 rounded-lg px-3 py-1.5 text-[13.5px] transition-colors duration-150 ${
+                adminTab === 'feedback'
+                  ? 'bg-white font-semibold text-[#0F5C43] shadow-[0_1px_2px_rgba(28,36,33,0.06)]'
+                  : 'font-medium text-[#5A6560] hover:text-[#1C2421]'
+              }`}
+            >
+              ফিডব্যাক ইনবক্স ({toBengaliDigits(pendingCount)})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={adminTab === 'microbus'}
+              onClick={() => setAdminTab('microbus')}
+              className={`min-h-10 rounded-lg px-3 py-1.5 text-[13.5px] transition-colors duration-150 ${
+                adminTab === 'microbus'
+                  ? 'bg-white font-semibold text-[#0F5C43] shadow-[0_1px_2px_rgba(28,36,33,0.06)]'
+                  : 'font-medium text-[#5A6560] hover:text-[#1C2421]'
+              }`}
+            >
+              মাইক্রোবাস নম্বর
+            </button>
+          </div>
+
+          {adminTab === 'microbus' ? (
+            <AdminMicrobusPanel />
+          ) : (
+            <>
+              {/* Filter Tabs */}
           <div
             role="group"
             aria-label="স্ট্যাটাস ফিল্টার"
@@ -536,6 +579,8 @@ export function AdminFeedbackPage({
                 );
               })}
             </div>
+          )}
+            </>
           )}
         </div>
       )}

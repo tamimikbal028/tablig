@@ -8,6 +8,7 @@ export type TopicId =
   | 'maghrib-bayan'
   | 'nasihat'
   | 'samana'
+  | 'microbus-contacts'
   | 'varsity-contacts';
 
 export type PageRoute = 'overview' | 'admin' | TopicId;
@@ -74,6 +75,17 @@ export interface SamanaItem {
   name: string;
   quantity: string;
   holder: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MicrobusContact {
+  id: string;
+  area: string;
+  driver_name: string;
+  vehicle_info: string | null;
+  phone: string;
+  notes: string | null;
   created_at: string;
   updated_at: string;
 }

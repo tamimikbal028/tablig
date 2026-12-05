@@ -63,7 +63,7 @@ export default function App() {
     if (activeRoute === 'overview') {
       document.title = `${UI_COPY.brandTitle} — ${UI_COPY.brandSubtitle}`;
     } else if (activeRoute === 'admin') {
-      document.title = `ফিডব্যাক ইনবক্স | ${UI_COPY.brandTitle}`;
+      document.title = `অ্যাডমিন প্যানেল | ${UI_COPY.brandTitle}`;
     } else {
       const topicTitle = TOPIC_MAP[activeRoute].title;
       document.title = `${topicTitle} | ${UI_COPY.brandTitle}`;

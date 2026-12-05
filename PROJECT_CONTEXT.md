@@ -29,7 +29,7 @@
   - `npm run dev` — Vite dev server on port `5173`
   - `npm run build` — Production build (`vite build`)
   - `npm run lint` — TypeScript check (`tsc --noEmit`)
-- **Backend / Database:** Supabase (`@supabase/supabase-js`) used for `feedback_submissions` (public inserts + `/admin` inbox), `feedback-images` storage bucket uploads, and code-gated `samana_lists` / `samana_items` RPCs (`SECURITY DEFINER`).
+- **Backend / Database:** Supabase (`@supabase/supabase-js`) used for `feedback_submissions` (public inserts + `/admin` inbox), `microbus_contacts` (public read + `/admin` CRUD), `feedback-images` storage bucket uploads, and code-gated `samana_lists` / `samana_items` RPCs (`SECURITY DEFINER`).
 
 ---
 
@@ -70,6 +70,7 @@
 ├── PROJECT_CONTEXT.md          # Single source of truth for app architecture & behavior (this file)
 ├── supabase/
 │   ├── feedback_table.sql      # SQL schema & RLS policies for feedback_submissions
+│   ├── microbus_table.sql      # SQL schema & RLS policies for microbus_contacts
 │   ├── samana_tables.sql       # SQL schema & code-gated SECURITY DEFINER RPCs for samana_lists & samana_items
 │   └── storage_bucket_guide.md # Manual bucket creation & Storage RLS guide for feedback-images
 ├── public/
@@ -98,7 +99,9 @@
         ├── OverviewPage.tsx    # Initial landing view: 2-column grid of VISIBLE_TOPICS
         ├── TopicPage.tsx       # Topic detail view: intro, note, sections, actionLink, prev/next nav
         ├── FeedbackModal.tsx   # Supabase feedback modal (correction/suggestion, optional name & WhatsApp/Telegram contact; image upload hidden via ENABLE_IMAGE_UPLOAD = false)
-        ├── AdminFeedbackPage.tsx # Hidden /admin feedback inbox protected by Supabase Auth
+        ├── AdminFeedbackPage.tsx # Hidden /admin panel (feedback inbox + microbus management) protected by Supabase Auth
+        ├── AdminMicrobusPanel.tsx # Admin CRUD panel for microbus_contacts inside /admin
+        ├── MicrobusDirectory.tsx # Public searchable microbus/transport contacts grouped by Markaz/area
         ├── SamanaDirectory.tsx # Code-gated collective equipment list (create/open by unique code, add/edit/delete items)
         └── VarsityDirectory.tsx # Searchable university contact cards with copy & tel: call actions
 ```
@@ -127,14 +130,14 @@
   - Tapping the burger button opens a slide-over drawer (`w-72 max-w-[84vw]`) with backdrop click, close button, `Escape` key handler, and body scroll lock.
 - **Sidebar Contents (Top to Bottom):**
   1. **Compact Brand Header (`px-4 py-3.5`):** Title (`তাবলীগ`) + clickable subtitle (`tablig.pages.dev`). Clicking once returns to the Overview page; tapping 5 times rapidly opens the hidden `/admin` feedback inbox.
-  2. **Text-Only Topic Navigation List:** Lists all `VISIBLE_TOPICS` (currently 7 visible; `varsity-contacts` has `hidden: true` until real phone numbers are added) **without icons**. Active item gets `bg-[#E8F3EE] font-semibold text-[#0F5C43]`. `"Overview"` is intentionally omitted from the sidebar list.
+  2. **Text-Only Topic Navigation List:** Lists all `VISIBLE_TOPICS` (currently 8 visible; `varsity-contacts` has `hidden: true` until real phone numbers are added) **without icons**. Active item gets `bg-[#E8F3EE] font-semibold text-[#0F5C43]`. `"Overview"` is intentionally omitted from the sidebar list.
   3. **Footer Controls:** Optional `"অ্যাপ ইনস্টল করুন"` button (only rendered when browser `beforeinstallprompt` is active), 4-step reading text size selector (`ছোট` / `স্বাভাবিক` / `বড়` / `অতি বড়`), and a subtle feedback prompt card (`"কোনো ভুল সংশোধন বা পরামর্শ থাকলে জানান"` + `"মতামত / সংশোধন পাঠান"` button opening `FeedbackModal`). *(Note: The sidebar attribution/verification box and English language toggle have been removed.)*
 
 ---
 
 ## 6. Current Topics & Content State (`src/data/topics.ts`)
 
-There are currently **8 topics** (in order; 7 visible + 1 hidden):
+There are currently **9 topics** (in order; 8 visible + 1 hidden):
 
 |  Order   | `TopicId`          | Bengali Title     | `collapsibleCards` | Content Status                                                                                                                                                                                                               |
 | :------: | ------------------ | ----------------- | :----------------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -145,7 +148,8 @@ There are currently **8 topics** (in order; 7 visible + 1 hidden):
 | 5 (`০৫`) | `maghrib-bayan`    | মাগরিব বাদ বয়ান   |       `true`       | **Populated:** Intro card noting that Maghrib bayan stays within the 6 Sifat and ends with Tashkil, a separate soft-emerald `note` card stating speaker names/identities are omitted to preserve ikhlas, followed by collapsible sample bayans (currently `০১ নমুনা বয়ান` with inline flow headings for সূচনা ও শুকরিয়া + ৬ সিফাত; internal `speaker` metadata kept hidden from UI). |
 | 6 (`০৬`) | `nasihat`          | নসিহত ও আলোচনা    |       `true`       | **Populated:** Intro card + collapsible talks from scholars/Imams (currently `০১ ইমাম সাহেবের আলোচনা — আনন্দ মোহন কলেজ, ময়মনসিংহ`, verbatim transcript).                                                               |
 | 7 (`০৭`) | `samana`           | ইজতেমায়ী সামানা   |      `false`       | **Populated (Code-Gated Supabase Directory):** Shows only a code entry box + "Create new list" option; entering a valid 6-char code opens that mosque/moholla/hall's samana list with a `"কোড পেজে ফিরুন"` back button (plus browser back support), add/edit/delete & offline view cache. |
-| 8 (`০৮`) | `varsity-contacts` | ভার্সিটি যোগাযোগ |      `false`       | **Hidden (`hidden: true`) & Ready:** Searchable `VarsityDirectory` of 6 universities (`DU`, `BUET`, `JU`, `RU`, `CU`, `SUST`) with dummy numbers, copy buttons, and `tel:` call links; hidden from navigation until real numbers are supplied. |
+| 8 (`০৮`) | `microbus-contacts`| মাইক্রোবাস যোগাযোগ |      `false`       | **Populated (Public Searchable Supabase Directory):** Searchable by Markaz/area, vehicle type, driver name, or phone; grouped by area with copy & `tel:` call buttons, offline localStorage cache, and CRUD management in `/admin`. |
+| 9 (`০৯`) | `varsity-contacts` | ভার্সিটি যোগাযোগ |      `false`       | **Hidden (`hidden: true`) & Ready:** Searchable `VarsityDirectory` of 6 universities (`DU`, `BUET`, `JU`, `RU`, `CU`, `SUST`) with dummy numbers, copy buttons, and `tel:` call links; hidden from navigation until real numbers are supplied. |
 
 _(Note: `talim-etiquette` and `principles-mashwara` were previously removed per user request.)_
 
@@ -169,7 +173,7 @@ _(Note: `talim-etiquette` and `principles-mashwara` were previously removed per 
      - **Collapsible (`collapsibleCards: true`):** Cards start collapsed by default (resetting when switching topics). Clicking a card header toggles its body via `aria-expanded`, rotating the right-side `ChevronDown` arrow (`180deg`). Collapsed headers are white (`hover:bg-[#F6FAF8]`); expanded headers get `bg-[#F6FAF8] border-b border-[#D6E6DE]`.
      - **Non-collapsible (`collapsibleCards` falsy):** Always expanded with the `#F6FAF8` header bar and `#D6E6DE` bottom border.
      - **Body structure:** Supports `groups` (each group separated by hairline `divide-y divide-[#E5DFD3]`, with `parts` containing emerald `label`, optional `body` paragraph, optional `paragraphs` array, and optional Bengali numbered `items` list) or simple `paragraphs`. Empty cards render a clean `min-h-[112px]` whitespace block.
-  5. Optional `SamanaDirectory` component when `topic.id === 'samana'` (code-gated mosque/moholla/hall samana manager) and `VarsityDirectory` component when `topic.id === 'varsity-contacts'`.
+  5. Optional `SamanaDirectory` component when `topic.id === 'samana'`, `MicrobusDirectory` component when `topic.id === 'microbus-contacts'`, and `VarsityDirectory` component when `topic.id === 'varsity-contacts'`.
   6. Optional `topic.actionLink` emerald CTA button below the cards (used on `fajr-bayan` → `six-sifat`).
   7. Bottom prev/next topic navigation bar (or back to `সকল বিষয়` at the boundaries).
 
@@ -184,8 +188,8 @@ _(Note: `talim-etiquette` and `principles-mashwara` were previously removed per 
    - Update `TOPICS` in `src/data/topics.ts` (`order` controls displayed badge numbers `০১`–`০৮`).
 3. **Updating University Coordinator Numbers:**
    - Edit `VARSITY_DIRECTORY` in `src/data/varsityContacts.ts`.
-4. **Supabase Setup (Feedback & Samana):**
-   - Run `supabase/feedback_table.sql` and `supabase/samana_tables.sql` in Supabase SQL Editor (when adding new columns/policies/RPCs later, share only the incremental SQL snippet in chat).
+4. **Supabase Setup (Feedback, Microbus & Samana):**
+   - Run `supabase/feedback_table.sql`, `supabase/microbus_table.sql`, and `supabase/samana_tables.sql` in Supabase SQL Editor (when adding new columns/policies/RPCs later, share only the incremental SQL snippet in chat).
    - Follow `supabase/storage_bucket_guide.md` to create the `feedback-images` bucket and `INSERT` policy.
    - Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (or `VITE_SUPABASE_ANON_KEY`) in `.env.local` (and Cloudflare Pages Environment Variables for production).
 5. **Syncing Documentation:**

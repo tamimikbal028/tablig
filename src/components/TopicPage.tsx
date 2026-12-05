@@ -4,6 +4,7 @@ import { VISIBLE_TOPICS, UI_COPY } from '../data/topics';
 import type { TopicData, TopicId } from '../types/content';
 import { formatBadgeNumber, formatNumber } from '../utils/formatters';
 import { PageHeader } from './PageHeader';
+import { MicrobusDirectory } from './MicrobusDirectory';
 import { SamanaDirectory } from './SamanaDirectory';
 import { VarsityDirectory } from './VarsityDirectory';
 
@@ -277,6 +278,8 @@ export function TopicPage({
         ))}
 
       {topic.id === 'samana' && <SamanaDirectory />}
+
+      {topic.id === 'microbus-contacts' && <MicrobusDirectory />}
 
       {topic.id === 'varsity-contacts' && <VarsityDirectory />}
 
