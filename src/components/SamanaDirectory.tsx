@@ -453,7 +453,7 @@ export function SamanaDirectory() {
               autoCapitalize="characters"
               autoCorrect="off"
               spellCheck={false}
-              className="min-h-11 flex-1 rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] px-3.5 py-2 font-mono text-[15px] tracking-wider text-[#1C2421] uppercase placeholder:font-sans placeholder:tracking-normal placeholder:normal-case placeholder:text-[#5A6560]/75 focus:border-[#0F5C43] focus:bg-white focus:outline-none"
+              className="min-h-11 flex-1 rounded-lg border border-[#E5DFD3] bg-[#FAF8F4] px-3.5 py-2 font-mono text-[15px] tracking-wider text-[#1C2421] uppercase placeholder:font-bengali placeholder:tracking-normal placeholder:normal-case placeholder:text-[#5A6560]/75 focus:border-[#0F5C43] focus:bg-white focus:outline-none"
             />
             <button
               type="submit"
