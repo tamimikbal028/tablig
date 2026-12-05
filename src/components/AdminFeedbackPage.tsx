@@ -200,12 +200,23 @@ export function AdminFeedbackPage({
     setItems((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const filteredItems = items.filter((item) => {
-    if (filter === 'all') {
-      return true;
-    }
-    return item.status === filter;
-  });
+  const filteredItems = items
+    .filter((item) => {
+      if (filter === 'all') {
+        return true;
+      }
+      return filter === 'resolved'
+        ? item.status === 'resolved'
+        : item.status !== 'resolved';
+    })
+    .sort((a, b) => {
+      const aResolved = a.status === 'resolved' ? 1 : 0;
+      const bResolved = b.status === 'resolved' ? 1 : 0;
+      if (aResolved !== bResolved) {
+        return aResolved - bResolved;
+      }
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
 
   const pendingCount = items.filter((item) => item.status !== 'resolved').length;
   const resolvedCount = items.filter((item) => item.status === 'resolved').length;
@@ -478,11 +489,15 @@ export function AdminFeedbackPage({
                           className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[13px] font-semibold transition-colors duration-150 disabled:opacity-60 ${
                             isResolved
                               ? 'border-[#E5DFD3] bg-[#FAF8F4] text-[#5A6560] hover:border-[#9CC7B4] hover:text-[#1C2421]'
-                              : 'border-[#9CC7B4] bg-[#EAF5F0] text-[#0F5C43] hover:border-[#0F5C43]'
+                              : 'border-[#0F5C43] bg-white text-[#0F5C43] hover:bg-[#EAF5F0]'
                           }`}
                         >
-                          <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
-                          <span>{isResolved ? 'অপেক্ষমাণ রাখুন' : 'সমাধান হয়েছে'}</span>
+                          {isResolved ? (
+                            <Clock className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                          ) : (
+                            <Check className="h-3.5 w-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+                          )}
+                          <span>{isResolved ? 'অপেক্ষমাণ রাখুন' : 'সমাধান করুন'}</span>
                         </button>
 
                         {confirmDeleteId === row.id ? (
