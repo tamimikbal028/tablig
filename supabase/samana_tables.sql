@@ -31,7 +31,7 @@ alter table public.samana_items enable row level security;
 revoke all on table public.samana_lists from anon, authenticated;
 revoke all on table public.samana_items from anon, authenticated;
 
--- অস্পষ্ট অক্ষর (0, O, 1, I, L) বাদ দিয়ে ৮ অক্ষরের সহজ ইউনিক কোড তৈরির হেল্পার
+-- অস্পষ্ট অক্ষর (0, O, 1, I, L) বাদ দিয়ে ৬ অক্ষরের সহজ ইউনিক কোড তৈরির হেল্পার
 create or replace function public.generate_samana_code()
 returns text
 language plpgsql
@@ -45,7 +45,7 @@ declare
 begin
   loop
     candidate := '';
-    for i in 1..8 loop
+    for i in 1..6 loop
       candidate := candidate || substr(chars, 1 + floor(random() * length(chars))::int, 1);
     end loop;
     exit when not exists (select 1 from public.samana_lists where access_code = candidate);

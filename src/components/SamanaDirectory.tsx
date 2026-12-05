@@ -1,5 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
+  ArrowLeft,
   Check,
   Copy,
   KeyRound,
@@ -133,6 +134,56 @@ export function SamanaDirectory() {
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
+  const resetActiveListView = useCallback(() => {
+    setActiveList(null);
+    setItems([]);
+    setNewlyCreatedCode(null);
+    setIsOfflineCache(false);
+    setErrorText('');
+    setCopiedCode(false);
+    setShowAddForm(false);
+    setEditingId(null);
+    setConfirmDeleteId(null);
+    setOpenMenuId(null);
+  }, []);
+
+  const enterActiveList = useCallback(
+    (list: SamanaList, nextItems: SamanaItem[], fromCreate: boolean, offline: boolean) => {
+      if (!activeList && !window.history.state?.samanaOpen) {
+        window.history.pushState({ samanaOpen: true }, '', window.location.pathname);
+      }
+      setActiveList(list);
+      setItems(nextItems);
+      setIsOfflineCache(offline);
+      if (fromCreate) {
+        setNewlyCreatedCode(list.access_code);
+      } else {
+        setNewlyCreatedCode(null);
+      }
+    },
+    [activeList]
+  );
+
+  useEffect(() => {
+    const handlePopState = (event: PopStateEvent) => {
+      if (activeList && !event.state?.samanaOpen) {
+        resetActiveListView();
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [activeList, resetActiveListView]);
+
+  const handleBackToCodePage = () => {
+    if (window.history.state?.samanaOpen) {
+      window.history.back();
+      return;
+    }
+    resetActiveListView();
+  };
+
   useEffect(() => {
     if (!openMenuId) {
       return;
@@ -169,9 +220,7 @@ export function SamanaDirectory() {
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       const cached = loadListCache(normalized);
       if (cached) {
-        setActiveList(cached.list);
-        setItems(cached.items);
-        setIsOfflineCache(true);
+        enterActiveList(cached.list, cached.items, false, true);
         return;
       }
       setErrorText('এই মুহূর্তে ইন্টারনেট সংযোগ নেই। অনলাইনে এসে কোডটি দিয়ে খুলুন।');
@@ -200,11 +249,12 @@ export function SamanaDirectory() {
     }
 
     const payload = data as SamanaPayload;
-    setActiveList(payload.list);
-    setItems(Array.isArray(payload.items) ? payload.items : []);
-    if (!fromCreate) {
-      setNewlyCreatedCode(null);
-    }
+    enterActiveList(
+      payload.list,
+      Array.isArray(payload.items) ? payload.items : [],
+      fromCreate,
+      false
+    );
     setSavedShortcuts(persistShortcut(payload.list));
     saveListCache(payload);
   };
@@ -246,9 +296,7 @@ export function SamanaDirectory() {
 
     const createdList = data as SamanaList;
     const payload: SamanaPayload = { list: createdList, items: [] };
-    setActiveList(createdList);
-    setItems([]);
-    setNewlyCreatedCode(createdList.access_code);
+    enterActiveList(createdList, [], true, false);
     setNewTitle('');
     setShowCreateForm(false);
     setSavedShortcuts(persistShortcut(createdList));
@@ -400,7 +448,7 @@ export function SamanaDirectory() {
               type="text"
               value={codeInput}
               onChange={(event) => setCodeInput(event.target.value.toUpperCase())}
-              placeholder="কোড লিখুন (যেমন: K7M3P9X2)"
+              placeholder="কোড লিখুন (যেমন: K7M3P9)"
               aria-label="সামানা লিস্টের কোড"
               autoCapitalize="characters"
               autoCorrect="off"
@@ -535,6 +583,17 @@ export function SamanaDirectory() {
 
   return (
     <div className="space-y-4 sm:space-y-5">
+      <div>
+        <button
+          type="button"
+          onClick={handleBackToCodePage}
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-[#E5DFD3] bg-white px-3 py-1.5 text-[13.5px] font-medium text-[#1C2421] transition-colors duration-150 hover:border-[#9CC7B4] hover:bg-[#EAF5F0] hover:text-[#0F5C43]"
+        >
+          <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+          <span>কোড পেজে ফিরুন</span>
+        </button>
+      </div>
+
       {/* Newly Created Unique Code Notice */}
       {newlyCreatedCode && (
         <div className="rounded-xl border border-[#9CC7B4] bg-[#EAF5F0] px-5 py-4">
